@@ -4,7 +4,7 @@
 
 | Status | Size | Players | Stack | Based on |
 |---|---|---|---|---|
-| Do first | evening–weekend | solo; 2p asymmetric later | Vanilla JS + canvas; Bob's behaviour as tunables | Reverse platformer (you are the level), Lemmings, Trap Adventure |
+| Active | evening–weekend | solo; 2p asymmetric later | Vanilla JS + canvas; Bob's behaviour as tunables | Reverse platformer (you are the level), Lemmings, Trap Adventure |
 
 **Kill if:** a playtester wins every level with the first tool and never reads Bob's stamina.
 
@@ -104,13 +104,13 @@ flowchart LR
 
 | Issue | Status |
 |---|---|
-| MVP | Do first |
-| Visible Bob stats panel | Do first |
-| Bob unlocks double jump | Next |
-| Bob unlocks rope-swing | Next |
-| Bob unlocks smash | Next |
-| Level editor | Later |
-| 2p: human Bob vs human god (PeerJS) | Later |
+| MVP | Active |
+| Visible Bob stats panel | Active |
+| Bob unlocks double jump | Pending |
+| Bob unlocks rope-swing | Pending |
+| Bob unlocks smash | Pending |
+| Level editor | Not planned |
+| 2p: human Bob vs human god (PeerJS) | Not planned |
 
 ## 7. Inspiration
 
