@@ -1,12 +1,12 @@
-# GAME NAME — Design
+# KiLLBOB — Design
 
-> **One line:** what the player does, and why it's fun.
+> **One line:** Bob runs the level. You're an invisible god with a small, cooldown-limited toolbox (trap, meteor, boulder). Stop him before he reaches the exit. Bob learns new moves as you go.
 
 | Status | Size | Players | Stack | Based on |
 |---|---|---|---|---|
-| wip | evening / weekend | solo / hotseat / online | Vanilla JS + canvas | Game A, Game B |
+| Do first | evening–weekend | solo; 2p asymmetric later | Vanilla JS + canvas; Bob's behaviour as tunables | Reverse platformer (you are the level), Lemmings, Trap Adventure |
 
-**Kill if:** the test that tells you to stop, in one sentence.
+**Kill if:** a playtester wins every level with the first tool and never reads Bob's stamina.
 
 ---
 
@@ -14,71 +14,119 @@
 
 ```mermaid
 flowchart LR
-  A[Start] --> B[Player acts] --> C[Game reacts] --> D{Win or lose?}
-  D -- no --> B
-  D -- yes --> E[Score / restart]
+  S[Level starts, Bob runs] --> W[Watch Bob's stats]
+  W --> U[Use a tool]
+  U --> C[Cooldowns escalate]
+  C --> B[Bob reacts: dodge, jump, tire]
+  B --> X{Outcome}
+  X -- Bob dead --> V[Win → next level, Bob learns a move]
+  X -- Bob exits --> L[Lose]
+  X -- tools gone --> L
+  X -- still running --> W
 ```
 
-- **Hook:** the one rule that makes this different
-- **Fail state:** how you lose
-- **Win state:** how you win
+- **Hook:** the AI does the platforming. You just click, but timing and reading Bob is everything.
+- **Fail state:** Bob reaches the exit, **or** you run out of tools.
+- **Win state:** Bob dies.
 
 ## 2. Rules
 
-### Turn / frame
-- Bullet per rule. Short.
+### Bob (finite state machine)
+
+```mermaid
+stateDiagram-v2
+  [*] --> Run
+  Run --> Think: threat seen
+  Think --> Dodge: has stamina
+  Think --> Panic: no stamina
+  Dodge --> Run
+  Panic --> Run: stamina back
+  Run --> Exit: reaches door
+  Dodge --> Dead
+  Panic --> Dead
+  Run --> Dead
+```
+
+- **Two beats per decision:** *think* (a delay that sets the difficulty), then *act*.
+- **Stamina:** every dodge costs stamina. At 0 he can't dodge, so overwhelming him is the strategy.
+- **Reaction-driven:** Bob reacts to threats he can see (falling meteor, boulder sound). It's "GOAP-style but not quite", per the Masterfile note.
+
+### You (the god)
+- **3 tools** in the MVP: **trap** (place on floor), **meteor** (drop from above), **boulder** (roll from an edge).
+- **Limited uses** per level. Out of tools = lose.
+- **Shared cooldown escalation:** using any tool puts the others on a short cooldown. Chain several and the cooldown grows.
 
 ### Edge cases
-- What happens when two rules collide
+- Two tools hit at once → Bob takes the first and dodges the second only if he has stamina.
 
 ## 3. Content as data
 
-Everything the player meets is a row in `data/*.json`. Logic reads rows; it never hard-codes them.
-
 | File | One row is | Key fields |
 |---|---|---|
-| `data/things.json` | one thing | `id`, `name`, ... |
+| `data/tools.json` | a god tool | `id`, `uses`, `cooldown`, `telegraph_ms`, `hitbox`, `effect` |
+| `data/levels.json` | a one-screen level | `id`, `tiles[]`, `spawn`, `exit`, `tools{}`, `bob_moves[]` |
+| `data/bob.json` | Bob's moves | `id`, `stamina_cost`, `trigger`, `unlock_level` |
 
 ```json
-{ "id": "example", "name": "Example" }
+{ "id": "meteor", "uses": 3, "cooldown": 1.2, "telegraph_ms": 600,
+  "hitbox": { "w": 24, "h": 24 }, "effect": "kill_on_hit" }
 ```
+
+Levels are **ASCII tile maps** in JSON, so the editor can come later and agents can write levels now.
 
 ### Tunables (`data/tunables.json`)
 
-| Key | Meaning | Start value |
+| Key | Meaning | Start |
 |---|---|---|
-| `example_speed` | how fast things move | 1.0 |
+| `bob_speed` | run speed | 90 |
+| `bob_think_ms` | reaction delay (difficulty) | 350 |
+| `bob_stamina_max` | dodges before tired | 3 |
+| `stamina_regen` | per second | 0.5 |
+| `cooldown_escalation` | extra cooldown per chained use | 0.4 |
 
 ## 4. Screens
 
 ```mermaid
 flowchart LR
-  T[Title] --> P[Play] --> R[Result] --> T
+  T[Title] --> L[Level select 1-3] --> P[Play] --> R[Result + Bob learned X] --> L
 ```
+
+**Bob's stats panel** (stamina, health, current state) sits top-left. Reading it is the skill.
 
 ## 5. MVP (first build)
 
-- [ ] Smallest playable thing
-- [ ] ...
+- [ ] One screen, Bob as a state-machine runner with jump and stamina
+- [ ] 3 tools with shared cooldown escalation
+- [ ] Lose when tools run out or Bob exits; win when Bob dies
+- [ ] 3 levels from `levels.json`
 
 ## 6. Roadmap
 
-One issue = one thing. Order is a suggestion.
-
-| # | Issue | Status |
-|---|---|---|
-| | MVP | Do first |
+| Issue | Status |
+|---|---|
+| MVP | Do first |
+| Visible Bob stats panel | Do first |
+| Bob unlocks double jump | Next |
+| Bob unlocks rope-swing | Next |
+| Bob unlocks smash | Next |
+| Level editor | Later |
+| 2p: human Bob vs human god (PeerJS) | Later |
 
 ## 7. Inspiration
 
-From the source notes (brain `projects/gamedev/`). Short quotes only.
-
-- **Note:** `note.md` — what it adds
-- **Prior art:** games that do something similar, and what to take or avoid
+- **Masterfile › Platformer › KiLLBOB:** everything above. FSM with think/act, reaction AI, stamina "can get overwhelmed", unlocks (rope swing, smash, energy blasts, double jump), the tool list, cooldown escalation, "player can see stamina/health".
+- **Not in the note (marked):** 2p mode (human Bob vs human god) and the level editor are suggestions.
+- **Prior art:**
+  - **Trap Adventure / Level Devil:** the *victim's* side of troll platformers. KiLLBOB is the troll's side.
+  - **Lemmings:** watching an AI walk into your level.
+  - **Dungeon Keeper / Evil Genius:** playing the villain's tools.
+  - **Kill the Hero-style flash games:** a crowded niche. Bob learning moves is the differentiator.
 
 ## 8. Open questions
 
-- [ ] Question → who/what decides it (playtest, Dan, data)
+- [ ] Energy blasts (in the note): Bob attacks *you*, by destroying tools? → after unlocks
+- [ ] Does Bob remember what killed him last attempt? → strong idea, test after MVP
+- [ ] Tool uses per level vs one shared pool for the run → playtest
 
 ---
 
