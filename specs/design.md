@@ -63,9 +63,9 @@ stateDiagram-v2
 
 | File | One row is | Key fields |
 |---|---|---|
-| `data/tools.json` | a god tool | `id`, `uses`, `cooldown`, `telegraph_ms`, `hitbox`, `effect` |
-| `data/levels.json` | a one-screen level | `id`, `tiles[]`, `spawn`, `exit`, `tools{}`, `bob_moves[]` |
-| `data/bob.json` | Bob's moves | `id`, `stamina_cost`, `trigger`, `unlock_level` |
+| `data/tools.json` | a god tool | `id`, `name`, `kind`, `uses`, `cooldown`, `telegraph_ms`, `hitbox`, `effect`, `color`, `hint` |
+| `data/levels.json` | a one-screen level | `id`, `name`, `tiles[]` (`#` solid, `.` air, `S` spawn, `E` exit), `tools{}` (id → uses), `bob_moves[]`, optional `tunables{}` overrides |
+| `data/bob.json` | Bob's moves | `id`, `label`, `stamina_cost`, `trigger[]` (tool ids), `action`, `unlock_level` |
 
 ```json
 { "id": "meteor", "uses": 3, "cooldown": 1.2, "telegraph_ms": 600,
@@ -83,6 +83,14 @@ Levels are **ASCII tile maps** in JSON, so the editor can come later and agents 
 | `bob_stamina_max` | dodges before tired | 3 |
 | `stamina_regen` | per second | 0.5 |
 | `cooldown_escalation` | extra cooldown per chained use | 0.4 |
+| `shared_cooldown` | cooldown put on the *other* tools by any use | 0.5 |
+| `chain_window_s` | uses closer than this count as a chain | 2.5 |
+| `bob_sight_px` / `bob_hear_px` | how far ahead he sees traps/shadows / hears boulders | 170 / 420 |
+| `dodge_jump_ttc` | jumps when contact is this many seconds away | 0.12 |
+| `panic_flee_chance` | chance a tired Bob flees instead of running blind | 0.5 |
+| `panic_recover_stamina` | stamina needed to stop panicking | 1 |
+
+All other feel numbers (gravity, jump, speeds, sizes) are in the same file.
 
 ## 4. Screens
 
@@ -95,16 +103,18 @@ flowchart LR
 
 ## 5. MVP (first build)
 
-- [ ] One screen, Bob as a state-machine runner with jump and stamina
-- [ ] 3 tools with shared cooldown escalation
-- [ ] Lose when tools run out or Bob exits; win when Bob dies
-- [ ] 3 levels from `levels.json`
+- [x] One screen, Bob as a state-machine runner with jump and stamina
+- [x] 3 tools with shared cooldown escalation
+- [x] Lose when tools run out or Bob exits; win when Bob dies
+- [x] 3 levels from `levels.json`
+
+**Tests** (`npm test`): every level is escapable with no input; dodge costs stamina; tired Bob panics; cooldowns escalate; no single tool wins every level (kill-criterion check); every level winnable by mixing tools.
 
 ## 6. Roadmap
 
 | Issue | Status |
 |---|---|
-| MVP | Active |
+| MVP | Done |
 | Visible Bob stats panel | Active |
 | Bob unlocks double jump | Pending |
 | Bob unlocks rope-swing | Pending |

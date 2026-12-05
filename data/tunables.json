@@ -1,4 +1,48 @@
 {
   "background": "#070b18",
-  "accent": "#22d3ee"
+  "accent": "#22d3ee",
+  "palette": {
+    "tile": "#18213d",
+    "tile_edge": "#34467a",
+    "exit": "#a3e635",
+    "bob": "#e6ecff",
+    "think": "#fbbf24",
+    "dodge": "#22d3ee",
+    "panic": "#f43f5e",
+    "dead": "#64748b",
+    "text": "#e6ecff",
+    "muted": "#8a96b8"
+  },
+
+  "tile_px": 32,
+  "sim_hz": 120,
+  "gravity": 1500,
+  "max_fall_speed": 900,
+
+  "bob_speed": 90,
+  "bob_w": 18,
+  "bob_h": 26,
+  "bob_jump_velocity": 560,
+  "auto_jump_lookahead_px": 4,
+  "bob_think_ms": 350,
+  "bob_stamina_max": 3,
+  "stamina_regen": 0.5,
+  "bob_health": 1,
+  "hit_iframes_s": 0.6,
+  "bob_sight_px": 170,
+  "bob_hear_px": 420,
+  "dodge_jump_ttc": 0.12,
+  "dodge_timeout_s": 4,
+  "meteor_safe_margin_px": 4,
+  "panic_flee_chance": 0.5,
+  "panic_recover_stamina": 1,
+
+  "shared_cooldown": 0.5,
+  "cooldown_escalation": 0.4,
+  "chain_window_s": 2.5,
+
+  "meteor_fall_speed": 900,
+  "boulder_speed": 220,
+
+  "result_delay_ms": 900
 }

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "trap",
+    "name": "Trap",
+    "kind": "trap",
+    "uses": 3,
+    "cooldown": 1.0,
+    "telegraph_ms": 800,
+    "hitbox": { "w": 26, "h": 10 },
+    "effect": "kill_on_hit",
+    "color": "#fb7185",
+    "hint": "Tap the floor. It takes a moment to arm."
+  },
+  {
+    "id": "meteor",
+    "name": "Meteor",
+    "kind": "meteor",
+    "uses": 3,
+    "cooldown": 1.4,
+    "telegraph_ms": 600,
+    "hitbox": { "w": 24, "h": 24 },
+    "effect": "kill_on_hit",
+    "color": "#f97316",
+    "hint": "Tap anywhere. A shadow shows first, then it falls."
+  },
+  {
+    "id": "boulder",
+    "name": "Boulder",
+    "kind": "boulder",
+    "uses": 2,
+    "cooldown": 2.0,
+    "telegraph_ms": 400,
+    "hitbox": { "w": 26, "h": 26 },
+    "effect": "kill_on_hit",
+    "color": "#94a3b8",
+    "hint": "Tap near a side. It rolls in from that edge at that height."
+  }
+]

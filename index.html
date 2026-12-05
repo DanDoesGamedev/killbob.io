@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KiLLBOB</title>
-  <!-- Open Graph: replace killbob.io with this repo's name; add a 1200x630 og.jpg -->
+  <!-- Open Graph: add a 1200x630 og.jpg -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Dan Does Gamedev">
   <meta property="og:title" content="KiLLBOB">
@@ -13,16 +13,63 @@
   <meta property="og:image" content="https://dandoesgamedev.github.io/killbob.io/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <style>
-    html, body { margin: 0; height: 100%; background: #070b18; color: #e6ecff; font-family: system-ui, sans-serif; }
-    canvas { display: block; width: 100%; height: 100%; }
-    .quit { position: fixed; top: 12px; left: 12px; padding: 6px 12px; border: 1px solid #22d3ee;
-            color: #22d3ee; text-decoration: none; border-radius: 6px; background: #070b18cc; }
+    :root { --bg: #070b18; --ink: #e6ecff; --muted: #8a96b8; --accent: #22d3ee; --line: #34467a;
+            --danger: #f43f5e; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--mono); }
+    body { overflow-x: hidden; }
+    .quit { position: fixed; top: 10px; left: 10px; z-index: 5; padding: 6px 12px; border: 1px solid var(--accent);
+            color: var(--accent); text-decoration: none; border-radius: 4px; background: #070b18cc; }
+    #app { display: flex; flex-direction: column; align-items: center; min-height: 100%; padding: 52px 8px 12px; gap: 8px; }
+    #bar { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: baseline;
+           font-size: 13px; color: var(--muted); }
+    #bar b { color: var(--ink); letter-spacing: .08em; }
+    #stage { position: relative; line-height: 0; }
+    #game { display: block; touch-action: none; cursor: crosshair; border: 1px solid var(--line); }
+    #toolbar { display: flex; gap: 6px; width: 100%; max-width: 960px; justify-content: center; }
+    .tool { position: relative; overflow: hidden; flex: 1 1 0; max-width: 200px; min-height: 52px; padding: 6px 8px;
+            font: inherit; font-size: 13px; text-align: left; color: var(--ink); background: #0e1530;
+            border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 4px; cursor: pointer; }
+    .tool .k { color: var(--muted); font-size: 11px; }
+    .tool .n { display: block; font-weight: 700; }
+    .tool .u { font-size: 12px; color: var(--muted); }
+    .tool .cd { position: absolute; inset: auto 0 0 0; height: 3px; background: var(--c); transform-origin: left; }
+    .tool.sel { background: #16204a; border-color: var(--c); }
+    .tool.empty { opacity: .4; }
+    .tool.denied { animation: shake .25s; }
+    @keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+    #hint { margin: 0; font-size: 12px; color: var(--muted); text-align: center; min-height: 1.4em; }
+    #overlay { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
+               padding: 16px; background: #070b18e6; overflow-y: auto; }
+    #overlay[hidden] { display: none; }
+    .card { width: 100%; max-width: 560px; }
+    .card h1 { margin: 0 0 4px; font-size: clamp(36px, 9vw, 64px); letter-spacing: .04em; line-height: 1; }
+    .card h1 span { color: var(--danger); }
+    .card h2 { margin: 0 0 6px; font-size: 28px; }
+    .card p { margin: 6px 0; color: var(--muted); line-height: 1.5; font-size: 14px; }
+    .card .learned { color: var(--accent); font-weight: 700; }
+    .levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 18px 0 10px; padding: 0; list-style: none; }
+    .levels button { width: 100%; min-height: 64px; padding: 10px; font: inherit; text-align: left; color: var(--ink);
+                     background: #0e1530; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
+    .levels button b { display: block; font-size: 22px; color: var(--accent); }
+    .levels button .done { color: #a3e635; font-size: 12px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .row button { min-height: 44px; padding: 8px 16px; font: inherit; color: var(--ink); background: #0e1530;
+                  border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
+    .row button.primary { border-color: var(--accent); color: var(--accent); }
+    button:focus-visible, .quit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   </style>
 </head>
 <body>
   <!-- Every DDGD game keeps a Quit button back to the hub -->
   <a class="quit" href="/">Quit</a>
-  <canvas id="game"></canvas>
+  <main id="app">
+    <div id="bar"><b>KiLLBOB</b><span id="levelName"></span></div>
+    <div id="stage"><canvas id="game"></canvas></div>
+    <nav id="toolbar" aria-label="Tools"></nav>
+    <p id="hint"></p>
+  </main>
+  <div id="overlay" hidden></div>
   <script type="module" src="game.js"></script>
 </body>
 </html>

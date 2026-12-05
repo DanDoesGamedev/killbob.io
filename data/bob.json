@@ -1,0 +1,20 @@
+{
+  "moves": [
+    {
+      "id": "jump",
+      "label": "Jump",
+      "stamina_cost": 1,
+      "trigger": ["trap", "boulder"],
+      "action": "jump_over",
+      "unlock_level": 1
+    },
+    {
+      "id": "backstep",
+      "label": "Step back",
+      "stamina_cost": 1,
+      "trigger": ["meteor"],
+      "action": "clear_zone",
+      "unlock_level": 1
+    }
+  ]
+}

@@ -5,3 +5,17 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | Date | Decision | Why | Supersedes |
 |---|---|---|---|
 | 2026-12-04 | Repo created from the hub epic; design plan in `design.md` | Do-first shortlist (Dec 2026) | |
+| 2026-12-05 | Rules live in `src/sim.js` (pure: no DOM, seeded RNG); `game.js` only draws and handles input | Same code runs headless in `npm test` (CI already runs it) | |
+| 2026-12-05 | Spawn and exit are `S` and `E` in the ASCII rows, not separate `spawn`/`exit` fields | One place to edit a level; can't drift apart | |
+| 2026-12-05 | `tools.json` rows add `kind` (behaviour: trap/meteor/boulder), `color`, `hint`; a level's `tools{}` maps tool id → uses | New tools can reuse a kind as data only | |
+| 2026-12-05 | `bob.json` moves add `action` (`jump_over`, `clear_zone`); MVP moves are `jump` (trap, boulder) and `backstep` (meteor) | Unlock issues add rows plus one action each | |
+| 2026-12-05 | Tool uses are per level (Dan) | Spec open question; playtest | |
+| 2026-12-05 | Panic picks randomly: blind (keeps running, ignores threats) or flee (runs away from the exit); `panic_flee_chance` 0.5 (Dan) | Dan's answer "1 or 3; rnd" | |
+| 2026-12-05 | Bob keeps running while he thinks; think delay is reaction time | Makes `bob_think_ms` a real difficulty knob | |
+| 2026-12-05 | Bob ignores new threats while dodging; he re-scans when the dodge ends | Spec edge case "takes the first, dodges the second only if stamina"; this is how you overwhelm him | |
+| 2026-12-05 | Steps and pits are auto-jumped for free (no stamina) | "The AI does the platforming" | |
+| 2026-12-05 | Trap arm time 800 ms (first draft 500) | Bot sweep: at 500 a trap-only bot won levels 1 and 2 by trapping Bob's landing; at 800 it wins only level 2. Bots are crude timing scripts, so this is a sanity check, not balance | |
+| 2026-12-05 | "Out of tools" loses only once nothing in play can still hit Bob (no meteor/boulder live, no trap ahead of him) | Losing the moment the last tool is used would cancel its own hit | |
+| 2026-12-05 | Title and level select are one screen | One fewer tap; level list is three buttons | |
+| 2026-12-05 | Mobile: levels are landscape (640×384), so on a portrait phone the play area is ~370×220 px. Playable by touch, but the floating text over Bob is small | Desktop-first limitation; landscape phone is fine | |
+| 2026-12-05 | Pushed straight to `main` (Dan) | | |
