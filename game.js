@@ -9,7 +9,7 @@ if (dataErrors.length) console.error('KiLLBOB data errors:\n' + dataErrors.join(
 
 const P = tunables.palette;
 const $ = id => document.getElementById(id);
-const canvas = $('game'), ctx = canvas.getContext('2d'), overlay = $('overlay'), toolbar = $('toolbar');
+const canvas = $('game'), ctx = canvas.getContext('2d'), overlay = $('overlay'), toolbar = $('toolbar'), panel = $('panel');
 
 let game = null, selected = null, hover = null, resultTimer = null, scale = 1, last = performance.now();
 let effects = [];
@@ -26,6 +26,7 @@ function hideOverlay() { overlay.hidden = true; overlay.innerHTML = ''; }
 
 function showMenu() {
   game = null;
+  panel.hidden = true;
   clearTimeout(resultTimer);
   const beaten = new Set(store.get());
   showOverlay(`<div class="card">
@@ -74,6 +75,7 @@ function startLevel(i) {
   selected = Object.keys(game.tools)[0];
   $('levelName').textContent = `${i + 1} · ${game.level.name}`;
   buildToolbar();
+  buildPanel();
   hideOverlay();
   fit();
 }
@@ -106,6 +108,32 @@ function deny(id) {
   const btn = toolbar.querySelector(`[data-tool="${id}"]`);
   if (!btn) return;
   btn.classList.remove('denied'); void btn.offsetWidth; btn.classList.add('denied');
+}
+
+// ---------- Bob's stats panel: reading Bob is the skill ----------
+function buildPanel() {
+  const t = game.tun;
+  panel.innerHTML = `<div><span class="lbl">BOB</span><span class="state"></span></div>
+    <div><span class="lbl">STAMINA</span><span class="pips">${'<span class="pip"><i></i></span>'.repeat(t.bob_stamina_max)}</span></div>
+    <div><span class="lbl">HEALTH</span><span class="hp"></span></div>
+    <div><span class="lbl">MOVES</span><span class="moves">${game.moves.map(m => m.label.toLowerCase()).join(' · ')}</span></div>
+    <div class="warn">BOB IS OVERWHELMED</div>`;
+  panel.hidden = false;
+}
+
+const STATE_TEXT = { Run: 'running', Think: 'thinking…', Dodge: 'dodging', Dead: 'dead', Exit: 'escaped' };
+function syncPanel() {
+  const b = game.bob;
+  const col = P[STATE_COLOUR[b.state]];
+  const st = panel.querySelector('.state');
+  st.textContent = b.state === 'Panic' ? (b.panicMode === 'flee' ? 'panic: fleeing' : 'panic: blind') : STATE_TEXT[b.state];
+  st.style.color = col;
+  panel.querySelectorAll('.pip i').forEach((el, i) => { el.style.transform = `scaleX(${Math.max(0, Math.min(1, b.stamina - i))})`; });
+  panel.style.setProperty('--pip', col);
+  panel.querySelector('.hp').textContent = '♥'.repeat(Math.max(0, b.health)) || '—';
+  // "Overwhelmed" = can't afford any dodge he knows.
+  const cheapest = Math.min(...game.moves.map(m => m.stamina_cost));
+  panel.classList.toggle('out', b.state !== 'Dead' && b.state !== 'Exit' && b.stamina < cheapest);
 }
 
 // ---------- input ----------
@@ -288,6 +316,7 @@ function frame(now) {
     step(game, dt);
     consumeEvents(dt);
     syncToolbar();
+    syncPanel();
     draw();
     if (game.outcome && !resultTimer) resultTimer = setTimeout(showResult, tunables.result_delay_ms);
   }
@@ -295,3 +324,6 @@ function frame(now) {
 }
 showMenu();
 requestAnimationFrame(frame);
+
+// Debug/test hook: read-only access to the live game from the console or Playwright.
+window.__killbob = () => game;

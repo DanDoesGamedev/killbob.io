@@ -19,3 +19,7 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-05 | Title and level select are one screen | One fewer tap; level list is three buttons | |
 | 2026-12-05 | Mobile: levels are landscape (640×384), so on a portrait phone the play area is ~370×220 px. Playable by touch, but the floating text over Bob is small | Desktop-first limitation; landscape phone is fine | |
 | 2026-12-05 | Pushed straight to `main` (Dan) | | |
+| 2026-12-05 | Stats panel (#44) is a DOM overlay at the top-left of the play area; taps pass through it | Text stays readable on phones (canvas text scales down) | |
+| 2026-12-05 | "Overwhelmed" flashes when stamina is below the cheapest known dodge, not exactly 0 | Stamina regenerates continuously, so it is rarely exactly 0; below the cost is when he can't dodge | |
+| 2026-12-05 | Mobile: the panel covers roughly the top-left 45% × 35% of the play area (sky in all three levels) | Keep level art out of that corner, or move the panel above the canvas if it gets in the way | |
+| 2026-12-05 | `window.__killbob()` returns the live game (read-only debug and Playwright hook) | Lets the screenshot checks force states like 0 stamina | |

@@ -115,7 +115,7 @@ flowchart LR
 | Issue | Status |
 |---|---|
 | MVP | Done |
-| Visible Bob stats panel | Active |
+| Visible Bob stats panel | Done |
 | Bob unlocks double jump | Pending |
 | Bob unlocks rope-swing | Pending |
 | Bob unlocks smash | Pending |
