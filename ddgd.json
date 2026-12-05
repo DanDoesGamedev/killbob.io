@@ -1,7 +1,40 @@
 {
   "title": "KiLLBOB",
-  "tag": "Reverse platformer · browser",
+  "tag": "Reverse platformer \u00b7 browser",
   "detail": "Bob runs the level. You're an invisible god with a toolbox. Stop him.",
-  "status": "wip",
-  "order": 100
+  "status": "live",
+  "order": 100,
+  "shots": {
+    "steps": [
+      {
+        "click": "[data-level=\"0\"]"
+      },
+      {
+        "wait": 700
+      },
+      {
+        "click": "[data-tool=\"boulder\"]"
+      },
+      {
+        "click": "#game"
+      },
+      {
+        "wait": 900
+      }
+    ],
+    "between": [
+      {
+        "click": "[data-tool=\"meteor\"]"
+      },
+      {
+        "click": "#game"
+      },
+      {
+        "wait": 300
+      }
+    ],
+    "count": 3,
+    "every": 1100,
+    "clip": "#stage"
+  }
 }
