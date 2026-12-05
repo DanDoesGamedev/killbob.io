@@ -3,6 +3,7 @@
   "tag": "Reverse platformer \u00b7 browser",
   "detail": "Bob runs the level. You're an invisible god with a toolbox. Stop him.",
   "status": "live",
+  "version": "1.0",
   "order": 100,
   "shots": {
     "steps": [

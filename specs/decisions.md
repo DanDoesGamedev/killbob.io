@@ -24,3 +24,4 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-05 | Mobile: the panel covers roughly the top-left 45% × 35% of the play area (sky in all three levels) | Keep level art out of that corner, or move the panel above the canvas if it gets in the way | |
 | 2026-12-05 | `window.__killbob()` returns the live game (read-only debug and Playwright hook) | Lets the screenshot checks force states like 0 stamina | |
 | 2026-12-05 | Status `live`; `shots` block starts level 1, rolls a boulder, then drops meteors at the canvas centre (hub steps can only click a selector, not aim); `og.jpg` added | Dan: put it live | |
+| 2026-12-05 | `version: "1.0"` in `ddgd.json`; hub `/ddgd-version.js` shows tiny "Title v1.0" bottom-right while playing. Checked at 1440×900 and 390×844 touch: no sideways scroll, no overlap | Dan: version every game. Rule: live 1.0, wip/with repo 0.2, other 0.1 | |
