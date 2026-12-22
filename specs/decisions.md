@@ -50,3 +50,5 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-22 | Units live in `src/units.js` (goomba, goblin, turret). Bob backs off from a walker once for free, then pays to jump it; hemmed in = he must pay at once | #19 / 2-2 "he turns back, sandwich him". Backing off for ever would stall the level |  |
 | 2026-12-22 | Goblins only hurt with the swing, which has a wind-up; units fade after `unit_life_s`, turrets after `turret_bursts` bursts | Readable tell, and no level fills up for good |  |
 | 2026-12-22 | Tool art moved to `src/hazard-art.js`; one entry per kind | Same registry idea as the rules |  |
+| 2026-12-22 | Banana rain tuned so a fresh Bob survives about 70% and a tired one about 35% (200 seeds each) | First numbers killed a fresh Bob two times in three: a win button |  |
+| 2026-12-22 | Tapping a sheep lights it (5 s) instead of placing a tool; unlit it goes off after 15 s | #20 |  |

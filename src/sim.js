@@ -76,6 +76,14 @@ export function previewPlacement(g, toolId, x, y) {
   return KINDS[def.kind].place(g, def, base, c, r, x, y);
 }
 
+// Tapping something already in the level (light the sheep). True if the tap was for that.
+export function poke(g, x, y) {
+  if (g.outcome) return false;
+  const near = h => Math.hypot(x - (h.x + h.w / 2), y - (h.y + h.h / 2)) < g.tun.poke_px;
+  const h = g.hazards.find(h => KINDS[h.kind].poke && !h.gone && near(h));
+  return !!h && KINDS[h.kind].poke(g, h);
+}
+
 export function useTool(g, toolId, x, y) {
   const s = g.tools[toolId];
   if (g.outcome) return { ok: false, reason: 'over' };

@@ -8,13 +8,13 @@
     {
       "id": "instinct", "label": "Survival instinct", "unlock_group": "1b",
       "about": "stops and waits instead of running into danger he can see",
-      "stamina_cost": 0, "trigger": ["meteor", "vent", "axe", "goomba", "goblin"], "action": "wait_out",
+      "stamina_cost": 0, "trigger": ["meteor", "vent", "axe", "goomba", "goblin", "sheep", "banana"], "action": "wait_out",
       "action_for": { "goomba": "back_off", "goblin": "back_off" }
     },
     {
       "id": "backstep", "label": "Step back", "unlock_group": "1b",
-      "about": "steps out from under a meteor aimed at him",
-      "stamina_cost": 1, "trigger": ["meteor"], "action": "clear_zone"
+      "about": "gets out from under anything about to land or go off",
+      "stamina_cost": 1, "trigger": ["meteor", "sheep", "banana"], "action": "clear_zone"
     }
   ]
 }
