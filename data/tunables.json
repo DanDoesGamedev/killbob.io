@@ -5,7 +5,8 @@
     "tile": "#18213d",
     "tile_edge": "#34467a",
     "exit": "#a3e635",
-    "bob": "#e6ecff",
+    "bob": "#8fa3d9",
+    "bob_skin": "#f3e3cf",
     "think": "#fbbf24",
     "dodge": "#22d3ee",
     "panic": "#f43f5e",
@@ -43,6 +44,11 @@
 
   "meteor_fall_speed": 900,
   "boulder_speed": 220,
+
+  "run_cycle_rad_per_px": 0.17,
+  "pip_arc_px": 19,
+  "pip_fade_s": 0.18,
+  "pip_idle_s": 0.8,
 
   "result_delay_ms": 900
 }

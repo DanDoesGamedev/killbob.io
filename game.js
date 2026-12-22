@@ -1,5 +1,6 @@
 // KiLLBOB: browser shell. Rules live in src/sim.js; content in data/*.json.
 import { createGame, step, useTool, previewPlacement, validateData, solidAt, overwhelmed } from './src/sim.js';
+import { drawBody, drawPips, createPips, poseFor } from './src/bob-art.js';
 
 const load = f => fetch(`data/${f}`).then(r => { if (!r.ok) throw new Error(`data/${f}: ${r.status}`); return r.json(); });
 const [tunables, tools, levels, bob] = await Promise.all(['tunables.json', 'tools.json', 'levels.json', 'bob.json'].map(load));
@@ -12,7 +13,7 @@ const $ = id => document.getElementById(id);
 const canvas = $('game'), ctx = canvas.getContext('2d'), overlay = $('overlay'), toolbar = $('toolbar'), panel = $('panel');
 
 let game = null, selected = null, hover = null, resultTimer = null, scale = 1, last = performance.now();
-let effects = [];
+let effects = [], pips = null, phase = 0, frameDt = 0;
 
 // ---------- progress (per browser, optional) ----------
 const store = {
@@ -72,7 +73,7 @@ function startLevel(i) {
   clearTimeout(resultTimer);
   resultTimer = null;
   game = createGame(data, i, (Math.random() * 2 ** 32) >>> 0);
-  effects = [];
+  effects = []; pips = createPips(game.tun); phase = 0;
   selected = Object.keys(game.tools)[0];
   $('levelName').textContent = `${i + 1} · ${game.level.name}`;
   buildToolbar();
@@ -113,9 +114,7 @@ function deny(id) {
 
 // ---------- Bob's stats panel: reading Bob is the skill ----------
 function buildPanel() {
-  const t = game.tun;
   panel.innerHTML = `<div><span class="lbl">BOB</span><span class="state"></span></div>
-    <div><span class="lbl">STAMINA</span><span class="pips">${'<span class="pip"><i></i></span>'.repeat(t.bob_stamina_max)}</span></div>
     <div><span class="lbl">HEALTH</span><span class="hp"></span></div>
     <div><span class="lbl">MOVES</span><span class="moves">${game.moves.map(m => m.label.toLowerCase()).join(' · ')}</span></div>
     <div class="warn">BOB IS OVERWHELMED</div>`;
@@ -129,8 +128,6 @@ function syncPanel() {
   const st = panel.querySelector('.state');
   st.textContent = b.state === 'Panic' ? (b.panicMode === 'flee' ? 'panic: fleeing' : 'panic: blind') : STATE_TEXT[b.state];
   st.style.color = col;
-  panel.querySelectorAll('.pip i').forEach((el, i) => { el.style.transform = `scaleX(${Math.max(0, Math.min(1, b.stamina - i))})`; });
-  panel.style.setProperty('--pip', col);
   panel.querySelector('.hp').textContent = '♥'.repeat(Math.max(0, b.health)) || '—';
   panel.classList.toggle('out', b.state !== 'Dead' && b.state !== 'Exit' && overwhelmed(game));
 }
@@ -254,26 +251,19 @@ function drawHazard(h, alpha) {
   ctx.restore();
 }
 
-const STATE_COLOUR = { Run: 'bob', Think: 'think', Dodge: 'dodge', Panic: 'panic', Dead: 'dead', Exit: 'bob' };
+const STATE_COLOUR = { Run: 'bob', Think: 'think', Dodge: 'dodge', Panic: 'panic', Dead: 'dead', Exit: 'exit' };
 function drawBob(b) {
-  ctx.save();
   const col = P[STATE_COLOUR[b.state]];
-  if (b.state === 'Dead') {
-    ctx.translate(b.x + b.w / 2, b.y + b.h);
-    ctx.rotate(b.facing * Math.PI / 2);
-    ctx.fillStyle = col; ctx.fillRect(-b.w / 2, -b.h, b.w, b.h);
-    ctx.restore();
-    return;
-  }
+  phase += Math.abs(b.vx) * frameDt * tunables.run_cycle_rad_per_px;
+  ctx.save();
   if (b.iframes > 0 && Math.floor(game.time * 20) % 2) ctx.globalAlpha = 0.4;
-  ctx.fillStyle = col;
-  ctx.fillRect(b.x, b.y, b.w, b.h);
-  ctx.fillStyle = tunables.background;
-  ctx.fillRect(b.facing > 0 ? b.x + b.w - 7 : b.x + 3, b.y + 6, 4, 4); // eye
+  drawBody(ctx, { x: b.x + b.w / 2, feet: b.y + b.h, facing: b.facing, pose: poseFor(b), phase, t: game.time,
+    moving: !!b.vx, color: col, skin: P.bob_skin, ink: tunables.background });
+  drawPips(ctx, pips, b, tunables, frameDt, col, P.muted);
   const glyph = { Think: '?', Panic: b.panicMode === 'flee' ? '!!' : '!' }[b.state];
   if (glyph) {
     ctx.fillStyle = col; ctx.font = 'bold 14px ui-monospace, monospace'; ctx.textAlign = 'center';
-    ctx.fillText(glyph, b.x + b.w / 2, b.y - 6);
+    ctx.fillText(glyph, b.x + b.w / 2, b.y - tunables.pip_arc_px - 3);
   }
   ctx.restore();
 }
@@ -299,8 +289,8 @@ function consumeEvents(dt) {
   for (const ev of game.events) {
     if (ev.type === 'impact') effects.push({ kind: 'ring', x: ev.x, y: ev.y, color: P.muted, t: 0, life: 0.4 });
     if (ev.type === 'hit' || ev.type === 'dead') effects.push({ kind: 'ring', x: b.x + b.w / 2, y: b.y + b.h / 2, color: P.panic, t: 0, life: 0.6 });
-    if (ev.type === 'dodge') effects.push({ kind: 'text', text: bob.moves.find(m => m.id === ev.move)?.label.toLowerCase() ?? 'dodge', x: b.x + b.w / 2, y: b.y - 18, color: P.dodge, t: 0, life: 0.8 });
-    if (ev.type === 'panic') effects.push({ kind: 'text', text: ev.panicMode === 'flee' ? 'runs away' : 'panics', x: b.x + b.w / 2, y: b.y - 18, color: P.panic, t: 0, life: 0.9 });
+    if (ev.type === 'dodge') effects.push({ kind: 'text', text: bob.moves.find(m => m.id === ev.move)?.label.toLowerCase() ?? 'dodge', x: b.x + b.w / 2, y: b.y - 32, color: P.dodge, t: 0, life: 0.8 });
+    if (ev.type === 'panic') effects.push({ kind: 'text', text: ev.panicMode === 'flee' ? 'runs away' : 'panics', x: b.x + b.w / 2, y: b.y - 32, color: P.panic, t: 0, life: 0.9 });
   }
   game.events.length = 0;
   for (const f of effects) f.t += dt;
@@ -310,7 +300,7 @@ function consumeEvents(dt) {
 // ---------- loop ----------
 function frame(now) {
   const dt = Math.min((now - last) / 1000, 0.1);
-  last = now;
+  last = now; frameDt = dt;
   if (game) {
     step(game, dt);
     consumeEvents(dt);
