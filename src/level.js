@@ -3,8 +3,8 @@
 export const TILES = {
   '.': 'air', '#': 'solid', '%': 'breakable: explosions make holes in it, Bob can dig it', S: 'spawn (exactly one)', E: 'exit (exactly one)',
 };
-const SOLID = { '#': 1, '%': 1 };
-export const isBreakable = ch => ch === '%';
+const SOLID = { '#': 1, '%': 1, g: 1 }; // g = a girder the player put up (never in level data)
+export const isBreakable = ch => ch === '%' || ch === 'g';
 export const isSolid = ch => !!SOLID[ch];
 
 export function parseLevel(level, T) {

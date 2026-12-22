@@ -4,11 +4,16 @@
 //   perceive(g, h)                   -> how far away Bob notices it (px), or null
 //   closing(g, h)                    -> { ttc: seconds to contact } or { passed: true }
 //   inFlight                         -> true if it is still on its way (holds the out-of-tools countdown)
-//   zone(g, h)                       -> [left, right] a falling thing will hit (optional)
+//   zone(g, h)                       -> [left, right] he must not stand in (optional)
+//   safe(g, h)                       -> true when he could run through right now (things on a timer)
+//   recurring                        -> true if it stays a threat after he has dodged it once
 import { solidAt, overlapsSolid, moveBox, overlap, cx, emit, hitBob } from './world.js';
 import { ready, gapAhead, isPassed, floorRow, closingOn, explode } from './hazard-util.js';
+import { TRAP_KINDS } from './traps.js';
 
 export const KINDS = {
+  ...TRAP_KINDS,
+
   trap: {
     place(g, def, base, c, r) {
       const fr = floorRow(g, c, r), T = g.T;

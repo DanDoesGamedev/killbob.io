@@ -43,6 +43,55 @@ export const HAZARD_ART = {
   },
 };
 
+// The trapdoor is drawn for the player even when Bob can't see it.
+Object.assign(HAZARD_ART, {
+  pit(ctx, h, a, g, bg) {
+    const T = g.T, x = h.c * T, y = h.r * T;
+    if (h.open > 0) { ctx.fillRect(x, y, 3, 16); ctx.fillRect(x + T - 3, y, 3, 16); return; }
+    ctx.globalAlpha = a * (h.armed ? 0.9 : 0.5);
+    ctx.fillRect(x + 1, y, T / 2 - 2, 4); ctx.fillRect(x + T / 2 + 1, y, T / 2 - 2, 4);
+    if (h.armed && !h.seen) return;
+    ctx.beginPath(); ctx.arc(x + T / 2, y - 9, 3, 0, TAU); ctx.fill(); // he saw this one
+  },
+  girder(ctx, h, a, g) {
+    if (h.up) return; // it is tiles now
+    ctx.setLineDash([4, 4]); ctx.lineWidth = 2;
+    ctx.strokeRect(h.x + 4, h.y + 1, h.w - 8, h.h - 2); ctx.setLineDash([]);
+  },
+  plate(ctx, h) {
+    if (h.up > 0) { ctx.fillRect(h.x, h.y + h.h - 2, h.w, 2); return spikes(ctx, h.x, h.y - 12, h.w, h.h + 12, 4); }
+    ctx.fillRect(h.x, h.y + h.h - 3, h.w, 3);
+    for (let i = 0; i < 4; i++) ctx.fillRect(h.x + 3 + i * 7, h.y + h.h - 5, 2, 2);
+    if (h.on) ctx.fillRect(h.x, h.y - 2, h.w * Math.min(1, h.on / 0.5), 2);
+  },
+  vent(ctx, h, a, g) {
+    const t = g.tun, base = h.y + h.h, cx = h.x + h.w / 2;
+    ctx.fillRect(h.x - 3, base - 4, h.w + 6, 4);
+    const age = h.age - h.telegraph_ms / 1000, cycle = t.vent_on_s + t.vent_off_s, p = ((age % cycle) + cycle) % cycle;
+    if (age >= 0 && p < t.vent_on_s) {
+      const H = t.vent_height_px * Math.min(1, p * 12);
+      for (const [w, k, al] of [[1, 1, 0.45], [0.62, 0.8, 0.7], [0.3, 0.55, 1]]) {
+        ctx.globalAlpha = a * al;
+        const sway = Math.sin(g.time * 23 + k * 9) * 3;
+        ctx.beginPath(); ctx.moveTo(cx - h.w / 2 * w, base - 4);
+        ctx.quadraticCurveTo(cx - h.w * 0.6 * w + sway, base - H * k * 0.6, cx + sway, base - H * k);
+        ctx.quadraticCurveTo(cx + h.w * 0.6 * w + sway, base - H * k * 0.6, cx + h.w / 2 * w, base - 4); ctx.fill();
+      }
+    } else if (cycle - p < 0.45 || age < 0) { // about to blow: sparks
+      for (let i = 0; i < 3; i++) ctx.fillRect(cx - 7 + i * 6, base - 8 - ((g.time * 60 + i * 9) % 16), 2, 3);
+    }
+  },
+  axe(ctx, h, a, g) {
+    const ang = Math.atan2(h.x + h.w / 2 - h.px, h.y + h.h / 2 - h.py);
+    if (h.age * 1000 < h.telegraph_ms) ctx.globalAlpha = a * 0.5;
+    ctx.save(); ctx.translate(h.px, h.py); ctx.rotate(-ang);
+    ctx.fillRect(-4, 0, 8, 4); ctx.fillRect(-1.5, 0, 3, h.len);
+    ctx.beginPath(); ctx.moveTo(-4, h.len - 10); ctx.quadraticCurveTo(-20, h.len + 2, -9, h.len + 11); ctx.quadraticCurveTo(0, h.len + 5, 9, h.len + 11);
+    ctx.quadraticCurveTo(20, h.len + 2, 4, h.len - 10); ctx.fill();
+    ctx.restore();
+  },
+});
+
 function spikes(ctx, x, y, w, h, n) {
   const sw = w / n;
   ctx.beginPath();
@@ -100,6 +149,13 @@ export function drawGame(ctx, g, view) {
 function drawTile(ctx, g, c, r, P, T, bg) {
   if (!solidAt(g, c, r)) return;
   const ch = tileAt(g, c, r);
+  if (ch === 'g') {                               // girder: lattice
+    ctx.strokeStyle = P.girder; ctx.lineWidth = 2.5;
+    const x = c * T + 5, y = r * T, w = T - 10;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + T); ctx.moveTo(x + w, y); ctx.lineTo(x + w, y + T);
+    ctx.moveTo(x, y); ctx.lineTo(x + w, y + T / 2); ctx.lineTo(x, y + T); ctx.stroke();
+    return;
+  }
   if (ch === '%') {                               // breakable: warmer, cracked
     ctx.fillStyle = P.soft;
     ctx.fillRect(c * T - 0.25, r * T - 0.25, T + 0.5, T + 0.5);

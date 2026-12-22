@@ -37,7 +37,8 @@ function setState(g, state, extra = {}) {
   b.move = extra.move ?? null;
   b.timer = extra.timer ?? 0;
   b.panicMode = extra.panicMode ?? null;
-  b.dodgeJumped = false;
+  b.dodgeJumped = b.waited = false;
+  b.linger = 0;
   emit(g, 'state', { state, panicMode: b.panicMode });
 }
 
@@ -190,8 +191,10 @@ function dodge(g, dt) {
   const next = scanThreat(g, b.threatId);
   if (next) b.spotted = b.spotted?.id === next.id ? { id: next.id, t: b.spotted.t + dt } : { id: next.id, t: 0 };
   const vx = th && b.timer > 0 ? ACTIONS[b.move.action].update(g, b.move, th, dt) : null;
-  if (vx !== null) return vx;
-  if (th) b.handled.add(th.id);
+  if (vx !== null) { b.waited = vx === 0 && b.onGround; return vx; }
+  // After waiting for something to land he stands a beat longer to be sure.
+  if (!th && b.waited && b.onGround && (b.linger += dt) < g.tun.wait_linger_s) return 0;
+  if (th && (b.timer <= 0 || !KINDS[th.kind].recurring)) b.handled.add(th.id); // out of patience = goes anyway
   setState(g, 'Run');
   return run;
 }
@@ -213,6 +216,7 @@ export const ACTIONS = {
   wait_out: {
     fits: (g, m, th) => !inZone(g, th),
     update(g, m, th) {
+      if (KINDS[th.kind].safe?.(g, th)) return null;
       const [lo, hi] = KINDS[th.kind].zone(g, th), x = cx(g.bob);
       const ahead = g.bob.dir > 0 ? lo >= x : hi <= x;
       return ahead ? 0 : null;
