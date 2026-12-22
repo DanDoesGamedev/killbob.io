@@ -83,6 +83,8 @@ export function updateBob(g, dt) {
       break;
   }
 
+  if (!b.onGround && b.vy !== 0) vx = b.vx; // in the air he is committed to his jump
+
   // The AI does the platforming: steps and pits cost no stamina. What he can't cross, he turns back from.
   if (b.onGround && vx) {
     const way = terrain(g, Math.sign(vx));

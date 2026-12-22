@@ -3,6 +3,7 @@
 //   update(g, h, dt)                 -> moves it, hits Bob, sets h.gone
 //   perceive(g, h)                   -> how far away Bob notices it (px), or null
 //   closing(g, h)                    -> { ttc: seconds to contact } or { passed: true }
+//   inFlight                         -> true if it is still on its way (holds the out-of-tools countdown)
 //   zone(g, h)                       -> [left, right] a falling thing will hit (optional)
 import { solidAt, overlapsSolid, moveBox, overlap, cx, emit, hitBob } from './world.js';
 
@@ -44,6 +45,7 @@ export const KINDS = {
   },
 
   meteor: {
+    inFlight: true, // the out-of-tools countdown waits for it
     place(g, def, base, c, r, x) {
       const mx = Math.max(base.w / 2, Math.min(g.map.w - base.w / 2, x));
       let gr = 0;
@@ -70,6 +72,7 @@ export const KINDS = {
   },
 
   boulder: {
+    inFlight: true,
     place(g, def, base, c, r, x) {
       // It rolls in from just off-screen on the side he tapped, or from the level's edge if that is nearer.
       const T = g.T, bx = cx(g.bob), dir = x < bx ? 1 : -1;
