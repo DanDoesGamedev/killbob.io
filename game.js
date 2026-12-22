@@ -1,10 +1,12 @@
 // KiLLBOB: browser shell. Rules live in src/sim.js; content in data/*.json.
 import { createGame, step, useTool, previewPlacement, validateData, solidAt, overwhelmed } from './src/sim.js';
+import { unlockedBy, levelCode, levelsOf } from './src/level.js';
+import { showLevelUp } from './src/levelup.js';
 import { drawBody, drawPips, createPips, poseFor } from './src/bob-art.js';
 
 const load = f => fetch(`data/${f}`).then(r => { if (!r.ok) throw new Error(`data/${f}: ${r.status}`); return r.json(); });
-const [tunables, tools, levels, bob] = await Promise.all(['tunables.json', 'tools.json', 'levels.json', 'bob.json'].map(load));
-const data = { tunables, tools, levels, bob };
+const [tunables, tools, levels, bob, worlds] = await Promise.all(['tunables.json', 'tools.json', 'levels.json', 'bob.json', 'worlds.json'].map(load));
+const data = { tunables, tools, levels, bob, worlds };
 const dataErrors = validateData(data);
 if (dataErrors.length) console.error('KiLLBOB data errors:\n' + dataErrors.join('\n'));
 
@@ -33,28 +35,34 @@ function showMenu() {
   showOverlay(`<div class="card">
     <h1>KiLL<span>BOB</span></h1>
     <p>Bob runs the level. You are the level. Stop him before he reaches the door.</p>
-    <ol class="levels">${levels.map((lv, i) => `<li><button data-level="${i}"><b>${i + 1}</b>${lv.name}
-      ${beaten.has(lv.id) ? '<span class="done">✓ killed</span>' : ''}</button></li>`).join('')}</ol>
+    ${worlds.map(w => `<h3>${w.name}</h3><ol class="levels">${levelsOf(data, w).map(i => `<li><button data-level="${i}"><b>${levelCode(data, i)}</b>${levels[i].name}
+      ${beaten.has(levels[i].id) ? '<span class="done">✓ killed</span>' : ''}</button></li>`).join('')}</ol>`).join('')}
     <p>Pick a tool, then tap the level. Bob dodges while he has stamina. Wear him down, then finish him.</p>
     <a class="ddgd-quit" href="/">Quit game</a>
   </div>`);
 }
 
+// Winning the last level of a group: Bob levels up before the result card.
+function finish() {
+  const gained = game.outcome.result === 'won' ? unlockedBy(data, game.levelIndex) : [];
+  if (!gained.length) return showResult();
+  showLevelUp(overlay, { abilities: gained, name: 'Bob', palette: P, background: tunables.background,
+    reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, onDone: showResult });
+}
+
 function showResult() {
   const o = game.outcome, i = game.levelIndex, lv = levels[i];
   const next = i + 1 < levels.length ? i + 1 : null;
-  let title, line, learned = '';
+  let title, line;
   if (o.result === 'won') {
     store.add(lv.id);
     title = 'Bob is dead.';
     line = o.reason === 'fell' ? 'He fell.' : `Killed by ${tools.find(t => t.id === o.reason)?.name.toLowerCase() ?? o.reason}.`;
-    const moves = bob.moves.filter(m => next !== null && m.unlock_level === next + 1);
-    if (moves.length) learned = `<p class="learned">Bob learned ${moves.map(m => m.label.toUpperCase()).join(', ')}</p>`;
   } else {
     title = o.reason === 'escaped' ? 'Bob got out.' : 'Out of tools.';
     line = o.reason === 'escaped' ? 'Watch his stamina. A tired Bob can\'t dodge.' : 'Every tool spent and Bob still standing.';
   }
-  showOverlay(`<div class="card"><h2>${title}</h2><p>${line}</p>${learned}
+  showOverlay(`<div class="card"><h2>${title}</h2><p>${line}</p>
     <div class="row">
       ${o.result === 'won' && next !== null ? `<button class="primary" data-level="${next}">Next level</button>` : ''}
       <button ${o.result === 'won' && next !== null ? '' : 'class="primary"'} data-level="${i}">Retry</button>
@@ -75,7 +83,7 @@ function startLevel(i) {
   game = createGame(data, i, (Math.random() * 2 ** 32) >>> 0);
   effects = []; pips = createPips(game.tun); phase = 0;
   selected = Object.keys(game.tools)[0];
-  $('levelName').textContent = `${i + 1} · ${game.level.name}`;
+  $('levelName').textContent = `${levelCode(data, i)} · ${game.level.name}`;
   buildToolbar();
   buildPanel();
   hideOverlay();
@@ -116,7 +124,7 @@ function deny(id) {
 function buildPanel() {
   panel.innerHTML = `<div><span class="lbl">BOB</span><span class="state"></span></div>
     <div><span class="lbl">HEALTH</span><span class="hp"></span></div>
-    <div><span class="lbl">MOVES</span><span class="moves">${game.moves.map(m => m.label.toLowerCase()).join(' · ')}</span></div>
+    <div><span class="lbl">MOVES</span><span class="moves">${game.moves.map(m => m.label.toLowerCase()).join(' · ') || 'none yet'}</span></div>
     <div class="warn">BOB IS OVERWHELMED</div>`;
   panel.hidden = false;
 }
@@ -307,7 +315,7 @@ function frame(now) {
     syncToolbar();
     syncPanel();
     draw();
-    if (game.outcome && !resultTimer) resultTimer = setTimeout(showResult, tunables.result_delay_ms);
+    if (game.outcome && !resultTimer) resultTimer = setTimeout(finish, tunables.result_delay_ms);
   }
   requestAnimationFrame(frame);
 }
