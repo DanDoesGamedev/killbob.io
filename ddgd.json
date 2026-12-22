@@ -3,12 +3,12 @@
   "tag": "Reverse platformer \u00b7 browser",
   "detail": "Bob runs the level. You're an invisible god with a toolbox. Stop him.",
   "status": "live",
-  "version": "1.0",
+  "version": "1.1",
   "order": 100,
   "shots": {
     "steps": [
       {
-        "click": "[data-level=\"4\"]"
+        "click": "[data-level=\"3\"]"
       },
       {
         "wait": 900
@@ -17,16 +17,14 @@
         "click": "[data-skip]"
       },
       {
-        "click": "[data-tool=\"boulder\"]"
+        "click": "[data-tool=\"trap\"]"
       },
       {
         "click": "#game"
       },
       {
-        "wait": 900
-      }
-    ],
-    "between": [
+        "wait": 700
+      },
       {
         "click": "[data-tool=\"meteor\"]"
       },
@@ -34,11 +32,11 @@
         "click": "#game"
       },
       {
-        "wait": 300
+        "wait": 350
       }
     ],
     "count": 3,
-    "every": 1100,
+    "every": 700,
     "clip": "#stage"
   }
 }

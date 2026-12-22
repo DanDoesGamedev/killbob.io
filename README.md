@@ -9,8 +9,10 @@
 ## How it works
 
 - A reverse platformer: the AI does the platforming, you set the traps.
-- Tools like boulders and meteors have escalating cooldowns.
-- Read Bob's stamina and time your strikes before he reaches the exit.
+- 35 levels in 6 worlds. 13 tools, from trapdoors to sheep bombs.
+- Every tool you use puts the others on a cooldown, and chaining makes it longer.
+- Read Bob's stamina: a tired Bob can't dodge. He learns a new move every few levels.
+- Name him, read up on him in the knowledge book, or build your own level in the editor.
 
 Inspired by *Lemmings* and *Trap Adventure*.
 
@@ -18,7 +20,7 @@ Inspired by *Lemmings* and *Trap Adventure*.
 
 | | |
 |---|---|
-| **Status** | Live (v1.0) |
+| **Status** | Live (v1.1) |
 | **Players** | Solo |
 | **Stack** | Vanilla JS + canvas |
 
@@ -30,6 +32,8 @@ Inspired by *Lemmings* and *Trap Adventure*.
 | Decisions (append-only) | `specs/decisions.md` |
 | Project rules for agents | `CLAUDE.md` |
 | Run tests | `npm test` |
+| Difficulty table | `npm run balance` |
+| New level | build it in the game's editor, paste the JSON into `data/levels.json` |
 | Hub card | `ddgd.json` (synced hourly by the hub) |
 
 Static site with no build step, deployed to GitHub Pages on push to `main`.

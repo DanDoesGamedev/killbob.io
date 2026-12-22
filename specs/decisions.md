@@ -83,3 +83,6 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-22 | Settings (sound, Bob talks, shake and slow motion) sit on the title screen and in the pause menu; motion follows the device's reduced-motion setting until changed | Polish pass |  |
 | 2026-12-22 | Background blocks, dust, shake and slow motion live in src/backdrop.js and src/effects.js and only read the game | Polish pass. Tested: same game with or without them |  |
 | 2026-12-22 | The play area on a phone may be up to 1.45x as tall as it is wide (was 1.15) | It left a quarter of the screen empty |  |
+| 2026-12-22 | Hub screenshots use level 1-4: a trap and one meteor, then three quick frames with no clicks in between | In 1-5 Bob could die mid-capture and the result card blocked the next click. 12 fresh runs, 36 clean frames |  |
+| 2026-12-22 | Art modules (stack/art) are not used: KiLLBOB is drawn from shapes in code, with its palette in data/tunables.json | Template check. There are no image files to manage |  |
+| 2026-12-22 | Version 1.1 | Asked for with this update |  |
