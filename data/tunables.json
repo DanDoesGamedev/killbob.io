@@ -138,6 +138,10 @@
   "parry_s": 0.4,
   "mine_s": 0.35,
 
+  "smash_s": 0.16,
+  "smash_reach_px": 40,
+  "smash_tiles": 2,
+
   "stage_max_w_px": 1100,
   "stage_max_aspect": 1.15,
   "camera_view_h_px": 400,

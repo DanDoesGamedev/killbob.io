@@ -9,7 +9,7 @@ import { ACTS, MOVE_ACTIONS, startAct, reflexes, catchFall, headroom } from './m
 
 // ---------- stamina: costs live only in bob.json ----------
 
-export const canAfford = (g, move) => g.bob.stamina >= Math.max(move.stamina_cost || 0, move.stamina_per_s ? 0.05 : 0);
+export const canAfford = (g, move) => g.bob.stamina >= Math.max(move.stamina_cost || 0, move.min_stamina || 0, move.stamina_per_s ? 0.05 : 0);
 
 // Pays a move's up-front cost. False (and nothing spent) if he can't afford it.
 export function pay(g, move) {
@@ -129,7 +129,7 @@ function physics(g, dt, floats = false) {
 const WALK = { go: 'walk' }, TURN = { go: 'turn' };
 
 // What the ground in front of him asks for, given what he can do and afford right now:
-//   { go: 'walk' | 'turn' | 'jump' | 'slide' | 'wall_run' | 'dig' | 'wall_kick', use: [ability ids to pay for], ... }
+//   { go: 'walk' | 'turn' | 'jump' | 'slide' | 'wall_run' | 'dig' | 'smash' | 'wall_kick', use: [ability ids to pay for], ... }
 export function wayAhead(g, dir) {
   const b = g.bob, T = g.T, look = g.tun.auto_jump_lookahead_px, has = g.has;
   const c = Math.floor((dir > 0 ? b.x + b.w + look : b.x - look) / T);
@@ -146,6 +146,7 @@ export function wayAhead(g, dir) {
     while (room < up && !solidAt(g, own, body - 1 - room)) room++;
     if (room >= up && has.jump && up <= g.tun.jump_tiles_up) return { go: 'jump', use: [] };
     if (room >= up && can('wall_run') && up <= g.tun.wall_run_tiles) return { go: 'wall_run', use: ['wall_run'], top: (feet - up) * T };
+    if (isBreakable(tileAt(g, c, body)) && can('smash')) return { go: 'smash', use: ['smash'] };
     if (isBreakable(tileAt(g, c, body)) && can('mining')) return { go: 'dig', use: ['mining'], c, r: body };
     if (can('wall_kick') && up > g.tun.jump_tiles_up) {
       let back = 1; // is there another wall behind him to kick off?
@@ -179,6 +180,7 @@ function takeWay(g, way, vx) {
     case 'slide': startAct(g, 'slide', move); return vx;
     case 'wall_run': startAct(g, 'wall_run', move, { top: way.top }); return 0;
     case 'wall_kick': startAct(g, 'wall_kick', g.has.wall_kick, { side: dir, over: dir, top: way.top }); jump(g); return vx;
+    case 'smash': startAct(g, 'smash', move); return 0;
     case 'dig': startAct(g, 'dig', move, { c: way.c, r: way.r }); return 0;
     case 'turn':
       if (b.state === 'Run' || b.state === 'Think') { turn(g); return -vx; }

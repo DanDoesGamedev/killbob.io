@@ -37,6 +37,24 @@ export const COMBAT_ACTS = {
       return a.t < t.parry_s;
     },
   },
+  // Winds up on the spot, then everything breakable right in front of him is gone.
+  smash: {
+    pose: 'power',
+    update(g, a) {
+      const b = g.bob, t = g.tun, T = g.T;
+      b.vx = 0;
+      if (a.t < t.smash_s) return true;
+      const hit = front(b, b.dir, t.smash_reach_px), y = b.y + b.h / 2, x = b.dir > 0 ? b.x + b.w : b.x;
+      for (const h of g.hazards) if (!h.gone && h.kind === 'boulder' && overlap(h, hit)) { h.gone = true; emit(g, 'squash', { tool: h.tool, how: 'smash', x: cx(h), y: cy(h) }); }
+      const feet = Math.floor((b.y + b.h - 2) / T);
+      for (let i = 1; i <= t.smash_tiles; i++) for (let up = 0; up < 3; up++) {
+        const c = Math.floor((x + b.dir * (i * T - T / 2)) / T);
+        if (isBreakable(tileAt(g, c, feet - up))) breakTile(g, c, feet - up);
+      }
+      emit(g, 'smash', { x: x + b.dir * 14, y });
+      return false;
+    },
+  },
   // Chips out the tile in front of him, one at a time.
   dig: {
     pose: 'dig',
@@ -53,6 +71,15 @@ export const COMBAT_ACTS = {
 export const incoming = g => g.hazards.find(h => !h.gone && !h.friendly && KINDS[h.kind].deflect && Math.hypot(cx(h) - cx(g.bob), cy(h) - cy(g.bob)) < g.tun.parry_px + g.tun.parry_lead_px);
 
 export const COMBAT_ACTIONS = {
+  // Boulders: stand and break it. bob.json's min_stamina keeps him from trying when tired (then he jumps).
+  smash: {
+    update(g, m, th) {
+      const b = g.bob, c = KINDS[th.kind].closing(g, th);
+      if (c.passed) return null;
+      if (!b.act && b.onGround && c.ttc * Math.abs(th.vx - b.vx) <= g.tun.smash_reach_px * 0.5 + Math.abs(th.vx) * g.tun.smash_s) { b.dir = Math.sign(cx(th) - cx(b)) || b.dir; startAct(g, 'smash'); return null; }
+      return b.dir * runSpeed(g);
+    },
+  },
   // Jump so that he comes down on its head (units.js does the squashing).
   stomp: {
     fits: (g, m, th) => KINDS[th.kind].unit === 'small' && headroom(g),
