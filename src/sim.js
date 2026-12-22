@@ -20,6 +20,7 @@ export function validateData(data) {
   }
   for (const m of data.bob.moves) {
     if (!ACTIONS.includes(m.action)) errors.push(`bob move ${m.id}: unknown action "${m.action}"`);
+    if (typeof m.stamina_cost !== 'number') errors.push(`bob move ${m.id}: needs a stamina_cost`);
     for (const tr of m.trigger) if (!toolIds.has(tr)) errors.push(`bob move ${m.id}: unknown trigger "${tr}"`);
   }
   for (const lv of data.levels) {
@@ -179,7 +180,7 @@ function updateBob(g, dt) {
       break;
     case 'Panic':
       vx = (b.panicMode === 'flee' ? -g.exitDir : g.exitDir) * t.bob_speed;
-      if (b.stamina >= t.panic_recover_stamina) setState(g, 'Run');
+      if (b.stamina >= t.panic_recover_stamina && !overwhelmed(g)) setState(g, 'Run');
       break;
   }
   if (vx) b.facing = Math.sign(vx);
@@ -246,13 +247,35 @@ function scanThreat(g) {
   return best;
 }
 
+// ---------- stamina: costs live only in bob.json ----------
+
+export const canAfford = (g, move) => g.bob.stamina >= Math.max(move.stamina_cost || 0, move.stamina_per_s ? 0.05 : 0);
+
+// Pays a move's up-front cost. False (and nothing spent) if he can't afford it.
+export function pay(g, move) {
+  if (!canAfford(g, move)) return false;
+  g.bob.stamina -= move.stamina_cost || 0;
+  return true;
+}
+
+// Holding a move (sprint): costs stamina_per_s. False once he runs dry.
+export function drain(g, move, dt) {
+  g.bob.stamina = Math.max(0, g.bob.stamina - (move.stamina_per_s || 0) * dt);
+  return g.bob.stamina > 0;
+}
+
+// Overwhelmed = can't afford the cheapest move that answers a threat. Passives don't count.
+export function overwhelmed(g) {
+  const costs = g.moves.filter(m => m.trigger?.length && m.stamina_cost > 0).map(m => m.stamina_cost);
+  return costs.length > 0 && g.bob.stamina < Math.min(...costs);
+}
+
 function decide(g) {
   const b = g.bob, th = b.threat;
   if (!isLive(g, th)) return setState(g, 'Run');
   const move = g.moves.find(m => m.trigger.includes(th.tool));
   if (!move) { b.handled.add(th.id); return setState(g, 'Run'); } // nothing he knows works: ignore it
-  if (b.stamina >= move.stamina_cost) {
-    b.stamina -= move.stamina_cost;
+  if (pay(g, move)) {
     g.events.push({ type: 'dodge', move: move.id });
     return setState(g, 'Dodge', { threat: th, move, timer: g.tun.dodge_timeout_s });
   }

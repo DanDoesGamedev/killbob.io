@@ -80,7 +80,7 @@ Levels are **ASCII tile maps** in JSON, so the editor can come later and agents 
 |---|---|---|
 | `bob_speed` | run speed | 90 |
 | `bob_think_ms` | reaction delay (difficulty) | 350 |
-| `bob_stamina_max` | dodges before tired | 3 |
+| `bob_stamina_max` | pips; each move costs `stamina_cost` (and `stamina_per_s` while held) from `bob.json` | 5 |
 | `stamina_regen` | per second | 0.5 |
 | `cooldown_escalation` | extra cooldown per chained use | 0.4 |
 | `shared_cooldown` | cooldown put on the *other* tools by any use | 0.5 |
