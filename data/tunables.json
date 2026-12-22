@@ -43,6 +43,10 @@
   "cooldown_escalation": 0.4,
   "chain_window_s": 2.5,
 
+  "out_of_tools_s": 3,
+  "stuck_s": 8,
+  "stuck_px": 20,
+
   "meteor_fall_speed": 900,
   "boulder_speed": 220,
   "boulder_entry_px": 340,

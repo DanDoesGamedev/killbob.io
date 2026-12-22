@@ -162,13 +162,26 @@ test('uses run out per level', () => {
   assert.equal(useTool(g, 'meteor', 300, 0).reason, 'empty');
 });
 
-test('out of tools with nothing left to hit Bob = lose', () => {
-  const g = createGame(data, L('first-blood'));
-  for (const id of Object.keys(g.tools)) g.tools[id].uses = 0;
+test('out of tools: the last meteor lands, then 3-2-1 and Bob wins', () => {
+  const g = createGame(data, 0); // he can only pace, so nothing else ends it
   g.tools.meteor.uses = 1;
   assert.ok(useTool(g, 'meteor', g.map.w - 20, 0).ok); // far from Bob
-  run(g, 3);
+  run(g, 0.5);
+  assert.equal(g.countdown, null, 'waits while the meteor is in flight');
+  while (g.hazards.length) step(g, DT);
+  const from = g.time;
+  run(g, 10);
   assert.deepEqual(g.outcome, { result: 'lost', reason: 'out_of_tools' });
+  assert.ok(Math.abs(g.time - from - g.tun.out_of_tools_s) < 0.1);
+});
+
+test('stuck: a Bob who cannot move wins after a while even if you still have tools', () => {
+  const g = createGame(data, 0);
+  const c = Math.floor(bobCx(g) / g.T), r = g.map.spawn.r;
+  for (const d of [-1, 1]) for (const up of [0, 1, 2]) g.map.tile[(r - up) * g.map.cols + c + d] = '#'; // walled in
+  run(g, 30);
+  assert.deepEqual(g.outcome, { result: 'lost', reason: 'stuck' });
+  assert.ok(g.time > g.tun.stuck_s + g.tun.out_of_tools_s - 0.1);
 });
 
 test('same seed and same inputs give the same result', () => {

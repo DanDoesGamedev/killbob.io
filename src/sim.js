@@ -33,7 +33,7 @@ export function createGame(data, levelIndex, seed = 1, overrides = {}, abilities
     level, levelIndex, tun, T, map, tools, toolDefs, bob,
     moves: abilities, has: Object.fromEntries(abilities.map(m => [m.id, m])),
     hazards: [], nextId: 1, chain: 0, sinceLastUse: Infinity,
-    time: 0, acc: 0, outcome: null, events: [], rng: seed >>> 0,
+    time: 0, acc: 0, countdown: null, still: { x: bob.x, t: 0 }, outcome: null, events: [], rng: seed >>> 0,
   };
 }
 
@@ -41,7 +41,7 @@ export function createGame(data, levelIndex, seed = 1, overrides = {}, abilities
 export function cloneGame(g) {
   const b = g.bob;
   return {
-    ...g, events: [],
+    ...g, events: [], still: { ...g.still },
     bob: { ...b, handled: new Set(b.handled), act: b.act && { ...b.act } },
     hazards: g.hazards.map(h => ({ ...h })),
     tools: Object.fromEntries(Object.entries(g.tools).map(([id, s]) => [id, { ...s }])),
@@ -62,7 +62,7 @@ function tick(g, dt) {
   for (const id in g.tools) g.tools[id].cooldown = Math.max(0, g.tools[id].cooldown - dt);
   if (!g.outcome) updateBob(g, dt);
   updateHazards(g, dt);
-  if (!g.outcome) checkOutOfTools(g);
+  if (!g.outcome) updateCountdown(g, dt);
 }
 
 // Where a tool would land for a tap at (x, y), or null if it can't go there. Doesn't change the game.
@@ -101,11 +101,18 @@ export function useTool(g, toolId, x, y) {
   return { ok: true, hazard: hz };
 }
 
-function checkOutOfTools(g) {
-  const b = g.bob;
-  if (Object.values(g.tools).some(s => s.uses > 0)) return;
-  if (g.hazards.some(h => h.kind !== 'trap' || !h.armed)) return;
-  if (b.state === 'Think' || b.state === 'Dodge') return;
-  const trapAhead = g.hazards.some(h => (b.dir > 0 ? h.x + h.w > b.x : h.x < b.x + b.w));
-  if (!trapAhead) g.outcome = { result: 'lost', reason: 'out_of_tools' };
+// Nothing left to throw, or Bob is stuck for good: 3-2-1 over his head and he wins.
+// Things still in flight get to land first; anything live can still kill him before it hits 0.
+function updateCountdown(g, dt) {
+  const b = g.bob, t = g.tun;
+  if (Math.abs(b.x - g.still.x) > t.stuck_px) g.still = { x: b.x, t: 0 };
+  g.still.t += dt;
+  const spent = Object.values(g.tools).every(s => s.uses <= 0), stuck = g.still.t > t.stuck_s;
+  if (!spent && !stuck) { g.countdown = null; return; }
+  if (g.hazards.some(h => KINDS[h.kind].inFlight)) return;
+  if (g.countdown === null) g.countdown = t.out_of_tools_s;
+  const was = Math.ceil(g.countdown);
+  g.countdown -= dt;
+  if (Math.ceil(g.countdown) !== was || g.countdown + dt >= t.out_of_tools_s) emit(g, 'countdown', { n: Math.max(0, Math.ceil(g.countdown)) });
+  if (g.countdown <= 0) g.outcome = { result: 'lost', reason: spent ? 'out_of_tools' : 'stuck' };
 }

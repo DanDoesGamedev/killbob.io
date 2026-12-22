@@ -64,8 +64,11 @@ function showResult() {
     title = 'Bob is dead.';
     line = o.reason === 'fell' ? 'He fell.' : `Killed by ${tools.find(t => t.id === o.reason)?.name.toLowerCase() ?? o.reason}.`;
   } else {
-    title = o.reason === 'escaped' ? 'Bob got out.' : 'Out of tools.';
-    line = o.reason === 'escaped' ? 'Watch his stamina. A tired Bob can\'t dodge.' : 'Every tool spent and Bob still standing.';
+    [title, line] = {
+      escaped: ['Bob got out.', 'Watch his stamina. A tired Bob can\'t dodge.'],
+      out_of_tools: ['Out of tools.', 'Every tool spent and Bob still standing.'],
+      stuck: ['Bob gives up waiting.', 'He was stuck and you let him be. That counts as his win.'],
+    }[o.reason];
   }
   showOverlay(`<div class="card"><h2>${title}</h2><p>${line}</p>
     <div class="row">

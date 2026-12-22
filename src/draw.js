@@ -111,7 +111,8 @@ function drawBob(ctx, g, view, P, bg) {
     moving: !!b.vx, color: col, skin: P.bob_skin, ink: bg });
   drawPips(ctx, view.pips, b, tun, view.dt, col, P.muted);
   const glyph = { Think: '?', Panic: b.panicMode === 'flee' ? '!!' : '!' }[b.state];
-  if (glyph) label(ctx, glyph, b.x + b.w / 2, b.y - tun.pip_arc_px - 3, col, 14);
+  if (g.countdown !== null && !g.outcome) label(ctx, String(Math.max(1, Math.ceil(g.countdown))), b.x + b.w / 2, b.y - tun.pip_arc_px - 4, P.exit, 26);
+  else if (glyph) label(ctx, glyph, b.x + b.w / 2, b.y - tun.pip_arc_px - 3, col, 14);
   ctx.restore();
 }
 
