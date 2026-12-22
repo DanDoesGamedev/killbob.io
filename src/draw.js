@@ -57,6 +57,11 @@ function drawTile(ctx, g, c, r, P, T, bg) {
     ctx.moveTo(x, y); ctx.lineTo(x + w, y + T / 2); ctx.lineTo(x, y + T); ctx.stroke();
     return;
   }
+  if (ch === '=') {                               // low barrier: half a tile, striped underneath
+    ctx.fillStyle = P.tile_edge; ctx.fillRect(c * T, r * T, T, T / 2);
+    ctx.fillStyle = P.think; for (let i = 0; i < 4; i++) ctx.fillRect(c * T + i * 8, r * T + T / 2 - 4, 4, 4);
+    return;
+  }
   if (ch === '%') {                               // breakable: warmer, cracked
     ctx.fillStyle = P.soft;
     ctx.fillRect(c * T - 0.25, r * T - 0.25, T + 0.5, T + 0.5);

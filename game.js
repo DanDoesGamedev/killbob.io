@@ -43,7 +43,7 @@ function showMenu() {
   showOverlay(`<div class="card">
     <h1>KiLL<span>BOB</span></h1>
     <p>Bob runs the level. You are the level. Stop him before he reaches the door.</p>
-    ${worlds.map(w => `<h3>${w.name}</h3><ol class="levels">${levelsOf(data, w).map(i => `<li><button data-level="${i}"><b>${levelCode(data, i)}</b>${levels[i].name}
+    ${worlds.filter(w => levelsOf(data, w).length).map(w => `<h3>${w.name}</h3><ol class="levels">${levelsOf(data, w).map(i => `<li><button data-level="${i}"><b>${levelCode(data, i)}</b>${levels[i].name}
       ${beaten.has(levels[i].id) ? '<span class="done">✓ killed</span>' : ''}</button></li>`).join('')}</ol>`).join('')}
     <p>Pick a tool, then tap the level. Bob dodges while he has stamina. Wear him down, then finish him.</p>
     <a class="ddgd-quit" href="/">Quit game</a>
@@ -243,6 +243,7 @@ function consumeEvents(dt) {
     if (ev.type === 'dig') for (let i = 0; i < 6; i++) effects.push({ kind: 'bit', x: ev.x, y: ev.y, vx: (Math.random() - 0.5) * 160, vy: -Math.random() * 180, color: P.soft_edge, t: 0, life: 0.6 });
     if (ev.type === 'hit' || ev.type === 'dead') effects.push({ kind: 'ring', x: b.x + b.w / 2, y: b.y + b.h / 2, color: P.panic, t: 0, life: 0.6 });
     if (ev.type === 'dodge') effects.push({ kind: 'text', text: bob.moves.find(m => m.id === ev.move)?.label.toLowerCase() ?? 'dodge', x: b.x + b.w / 2, y: b.y - 32, color: P.dodge, t: 0, life: 0.8 });
+    if (ev.type === 'move') effects.push({ kind: 'text', text: bob.moves.find(m => m.id === ev.move)?.label.toLowerCase(), x: b.x + b.w / 2, y: b.y - 32, color: P.dodge, t: 0, life: 0.8 });
     if (ev.type === 'panic') effects.push({ kind: 'text', text: ev.panicMode === 'flee' ? 'runs away' : 'panics', x: b.x + b.w / 2, y: b.y - 32, color: P.panic, t: 0, life: 0.9 });
   }
   game.events.length = 0;
