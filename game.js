@@ -1,6 +1,6 @@
 // KiLLBOB: browser shell. Rules live in src/sim.js; content in data/*.json.
 import { createGame, step, useTool, poke, noGoX, previewPlacement, validateData, overwhelmed } from './src/sim.js';
-import { unlockedBy, levelCode, worldOf } from './src/level.js';
+import { unlockedBy, levelCode, worldOf, groupsInOrder } from './src/level.js';
 import { store, cleanName, esc, openLevels } from './src/progress.js';
 import { menuHtml, bookHtml, toolEntry } from './src/menu.js';
 import { openEditor } from './src/editor.js';
@@ -12,6 +12,7 @@ import { drawGame, STATE_COLOUR } from './src/draw.js';
 import { createCamera, resizeCamera, updateCamera, snapTo, pan, zoomBy, toWorld } from './src/camera.js';
 import { createPrompts, notePromptEvents, duePrompt, advancePrompt, promptSpot } from './src/prompts.js';
 import { createBarker, bark } from './src/barks.js';
+import { createFx, updateFx, pace } from './src/effects.js';
 import { createSound } from './src/sound.js';
 import { createSettings } from './src/settings.js';
 import { attachInput } from './src/input.js';
@@ -29,7 +30,7 @@ const canvas = $('game'), ctx = canvas.getContext('2d'), overlay = $('overlay'),
 let custom = null; // the level from the editor being played, or null
 let game = null, cam = null, selected = null, hover = null, resultTimer = null, last = performance.now();
 let prompts = null, prompt = null; // tutorial prompts for this level; the one on screen now
-let effects = [], pips = null, phase = 0;
+let fx = null, pips = null, phase = 0;
 let barker = null, bubble = null; // { text, t } over Bob's head
 
 const settings = createSettings(), sound = createSound(sounds, tunables, () => settings.on('sound'));
@@ -116,7 +117,7 @@ function startLevel(i, made = null) { // `made` = a level from the editor
   custom = made;
   game = custom ? makeGame(custom, data, seed) : createGame(data, i, seed);
   barker = createBarker(barks, game.tun); bubble = null;
-  effects = []; pips = createPips(game.tun); phase = 0;
+  fx = createFx(data); pips = createPips(game.tun); phase = 0;
   selected = Object.keys(game.tools)[0];
   if (!custom) store.addTo('played', game.level.id);
   closePrompt();
@@ -199,7 +200,8 @@ $('prompt').addEventListener('click', e => {
 
 // ---------- Bob's stats panel: reading Bob is the skill ----------
 function movesText() { // the newest few: older ones are in the knowledge book
-  const n = tunables.panel_moves, all = game.moves.map(m => m.label.toLowerCase());
+  const n = tunables.panel_moves, order = groupsInOrder(data).map(x => x.id);
+  const all = [...game.moves].sort((a, b) => order.indexOf(a.unlock_group) - order.indexOf(b.unlock_group)).map(m => m.label.toLowerCase());
   return (all.slice(-n).join(' · ') || 'none yet') + (all.length > n ? ` · +${all.length - n} more` : '');
 }
 function buildPanel() {
@@ -288,25 +290,12 @@ addEventListener('resize', fit);
 
 // ---------- effects ----------
 function consumeEvents(dt) {
-  const b = game.bob;
   for (const ev of game.events) {
     sound.play(ev.type);
-    if (ev.type === 'impact') effects.push({ kind: 'ring', x: ev.x, y: ev.y, color: P.muted, t: 0, life: 0.4 });
-    if (ev.type === 'explode') effects.push({ kind: 'ring', x: ev.x, y: ev.y, r: ev.r, color: P.think, t: 0, life: 0.45 });
-    if (ev.type === 'dig') for (let i = 0; i < 6; i++) effects.push({ kind: 'bit', x: ev.x, y: ev.y, vx: (Math.random() - 0.5) * 160, vy: -Math.random() * 180, color: P.soft_edge, t: 0, life: 0.6 });
-    if (ev.type === 'hit' || ev.type === 'dead') effects.push({ kind: 'ring', x: b.x + b.w / 2, y: b.y + b.h / 2, color: P.panic, t: 0, life: 0.6 });
-    if (ev.type === 'dodge') effects.push({ kind: 'text', text: bob.moves.find(m => m.id === ev.move)?.label.toLowerCase() ?? 'dodge', x: b.x + b.w / 2, y: b.y - 32, color: P.dodge, t: 0, life: 0.8 });
-    if (ev.type === 'move') effects.push({ kind: 'text', text: bob.moves.find(m => m.id === ev.move)?.label.toLowerCase(), x: b.x + b.w / 2, y: b.y - 32, color: P.dodge, t: 0, life: 0.8 });
-    if (ev.type === 'squash') for (let i = 0; i < 8; i++) effects.push({ kind: 'bit', x: ev.x, y: ev.y, vx: (Math.random() - 0.5) * 220, vy: -Math.random() * 200, color: game.toolDefs[ev.tool].color, t: 0, life: 0.6 });
-    if (ev.type === 'smash') effects.push({ kind: 'ring', x: ev.x, y: ev.y, r: 34, color: P.text, t: 0, life: 0.25 });
-    if (ev.type === 'deflect') effects.push({ kind: 'ring', x: ev.x, y: ev.y, color: P.dodge, t: 0, life: 0.3 });
-    if (ev.type === 'hold') effects.push({ kind: 'text', text: ev.why === 'bait' ? 'smells bait' : 'watching you', x: b.x + b.w / 2, y: b.y - 32, color: P.think, t: 0, life: 1.2 });
     if (ev.type === 'clock_in') { cam.lock = true; syncLock(); }
-    if (ev.type === 'panic') effects.push({ kind: 'text', text: ev.panicMode === 'flee' ? 'runs away' : 'panics', x: b.x + b.w / 2, y: b.y - 32, color: P.panic, t: 0, life: 0.9 });
   }
+  updateFx(fx, game, dt, settings.on('motion'));
   game.events.length = 0;
-  for (const f of effects) f.t += dt;
-  effects = effects.filter(f => f.t < f.life);
 }
 
 // Mouse only: a dim preview of where the selected tool would land.
@@ -322,7 +311,7 @@ function frame(now) {
   last = now;
   if (game) {
     input.update(dt);
-    if (!prompt && !reading) step(game, dt);
+    if (!prompt && !reading) step(game, dt * pace(fx));
     if (prompts) notePromptEvents(prompts, game.events);
     const said = !prompt && !reading && bark(barker, game, dt, name);
     if (said && settings.on('barks')) bubble = { text: said.text, t: 0 };
@@ -335,7 +324,7 @@ function frame(now) {
     syncToolbar();
     syncPanel();
     syncPrep();
-    drawGame(ctx, game, { cam, dpr: canvas.width / cam.vw, ghost: ghost(), bubble: prompt ? null : bubble, noGo: noGoX(game), effects, pips, phase, dt, tunables, spot: prompt && (promptSpot(prompt, game) || { x: 0, y: 0, r: 0 }) });
+    drawGame(ctx, game, { cam, dpr: canvas.width / cam.vw, ghost: ghost(), bubble: prompt ? null : bubble, noGo: noGoX(game), fx, pips, phase, dt, tunables, spot: prompt && (promptSpot(prompt, game) || { x: 0, y: 0, r: 0 }) });
     if (game.outcome && !resultTimer) resultTimer = setTimeout(finish, tunables.result_delay_ms);
   }
   requestAnimationFrame(frame);

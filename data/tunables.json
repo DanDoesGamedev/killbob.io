@@ -2,6 +2,8 @@
   "background": "#070b18",
   "accent": "#22d3ee",
   "palette": {
+    "far": "#0b1124",
+    "near": "#0f1730",
     "tile": "#18213d",
     "tile_edge": "#34467a",
     "soft": "#33283a",
@@ -54,6 +56,12 @@
 
   "sound_volume": 0.6,
   "sound_gap_s": 0.06,
+
+  "shake_px": { "impact": 3, "explode": 8, "hit": 5, "dead": 10, "smash": 3 },
+  "shake_secs": 0.35,
+  "kill_slow_s": 0.7,
+  "kill_slow_rate": 0.25,
+  "puff_every_px": 26,
 
   "shared_cooldown": 0.5,
   "cooldown_escalation": 0.4,
@@ -182,7 +190,7 @@
   "rope_max_px_s": 270,
 
   "stage_max_w_px": 1100,
-  "stage_max_aspect": 1.15,
+  "stage_max_aspect": 1.45,
   "camera_view_h_px": 400,
   "camera_min_view_px": 430,
   "camera_follow_rate": 4,

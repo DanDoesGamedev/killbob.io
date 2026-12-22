@@ -3,6 +3,8 @@ import { solidAt, tileAt } from './world.js';
 import { drawBody, drawPips, poseFor } from './bob-art.js';
 import { HAZARD_ART } from './hazard-art.js';
 import { edgeMarker, toScreen } from './camera.js';
+import { drawBackdrop } from './backdrop.js';
+import { shakeOffset } from './effects.js';
 
 const TAU = Math.PI * 2;
 export const STATE_COLOUR = { Run: 'bob', Think: 'think', Dodge: 'dodge', Panic: 'panic', Dead: 'dead', Exit: 'exit' };
@@ -17,14 +19,15 @@ function drawHazard(ctx, g, h, a, bg) {
   ctx.restore();
 }
 
-// view: { cam, dpr, ghost, effects, pips, phase, dt, tunables }
+// view: { cam, dpr, ghost, fx, pips, phase, dt, tunables }
 export function drawGame(ctx, g, view) {
   const { cam, dpr, tunables: tun } = view, P = tun.palette, T = g.T, bg = tun.background;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, cam.vw, cam.vh);
-  const z = cam.zoom, left = cam.x - cam.vw / z / 2, top = cam.y - cam.vh / z / 2;
-  ctx.setTransform(dpr * z, 0, 0, dpr * z, -left * z * dpr, -top * z * dpr);
+  drawBackdrop(ctx, cam, g.map, P);
+  const z = cam.zoom, [sx, sy] = shakeOffset(view.fx), left = cam.x - cam.vw / z / 2, top = cam.y - cam.vh / z / 2;
+  ctx.setTransform(dpr * z, 0, 0, dpr * z, (sx - left * z) * dpr, (sy - top * z) * dpr);
 
   // tiles in view (the level's sides are walls, so solid carries on past them)
   const c0 = Math.floor(left / T), c1 = Math.floor((left + cam.vw / z) / T);
@@ -41,7 +44,7 @@ export function drawGame(ctx, g, view) {
   if (view.ghost) drawHazard(ctx, g, view.ghost, 0.35, bg);
   if (view.noGo) drawNoGo(ctx, view.noGo, g.map.h, P);
   if (!(g.prep > 0)) drawBob(ctx, g, view, P, bg);
-  drawEffects(ctx, view.effects);
+  drawEffects(ctx, view.fx.list);
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (view.bubble) drawBubble(ctx, cam, g.bob, view.bubble, P, tun);
@@ -149,7 +152,12 @@ function drawEffects(ctx, effects) {
     const p = f.t / f.life;
     ctx.save();
     ctx.globalAlpha = 1 - p;
-    if (f.kind === 'ring') {
+    if (f.kind === 'puff') {
+      ctx.globalAlpha *= 0.5; ctx.fillStyle = f.color;
+      const s = 2 + p * 5; ctx.fillRect(f.x + f.vx * f.t - s / 2, f.y - p * 7 - s / 2, s, s);
+    } else if (f.kind === 'flash') {
+      ctx.fillStyle = f.color; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (0.5 + p * 0.5), 0, TAU); ctx.fill();
+    } else if (f.kind === 'ring') {
       ctx.strokeStyle = f.color; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(f.x, f.y, 4 + p * (f.r || 26), 0, TAU); ctx.stroke();
     } else if (f.kind === 'bit') {

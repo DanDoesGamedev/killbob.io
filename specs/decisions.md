@@ -81,3 +81,5 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-22 | Difficulty limits are tested on every push: random tapping wins at most 2 in 3 on any level, a beginner at least 1 in 4, a regular or expert planner at least 7 in 10 | Asked for in the update. Fixed seeds, so the numbers never wobble; levels run in parallel (about 10 s) |  |
 | 2026-12-22 | Sound effects are synthesised from notes in data/sounds.json; no audio files | Nothing to download or license, and a new sound is a data row |  |
 | 2026-12-22 | Settings (sound, Bob talks, shake and slow motion) sit on the title screen and in the pause menu; motion follows the device's reduced-motion setting until changed | Polish pass |  |
+| 2026-12-22 | Background blocks, dust, shake and slow motion live in src/backdrop.js and src/effects.js and only read the game | Polish pass. Tested: same game with or without them |  |
+| 2026-12-22 | The play area on a phone may be up to 1.45x as tall as it is wide (was 1.15) | It left a quarter of the screen empty |  |
