@@ -35,6 +35,7 @@ function showMenu() {
     <ol class="levels">${levels.map((lv, i) => `<li><button data-level="${i}"><b>${i + 1}</b>${lv.name}
       ${beaten.has(lv.id) ? '<span class="done">✓ killed</span>' : ''}</button></li>`).join('')}</ol>
     <p>Pick a tool, then tap the level. Bob dodges while he has stamina. Wear him down, then finish him.</p>
+    <a class="ddgd-quit" href="/">Quit game</a>
   </div>`);
 }
 
@@ -327,3 +328,5 @@ requestAnimationFrame(frame);
 
 // Debug/test hook: read-only access to the live game from the console or Playwright.
 window.__killbob = () => game;
+
+window.DDGDMenu?.setup({ playing: () => !!game });
