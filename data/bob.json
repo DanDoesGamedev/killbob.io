@@ -70,6 +70,11 @@
       "id": "mining", "label": "Mining", "unlock_group": "5d",
       "about": "digs through cracked ground and girders, one tile at a time",
       "stamina_cost": 1, "trigger": []
+    },
+    {
+      "id": "rope_swing", "label": "Rope swing", "unlock_group": "5f",
+      "about": "swings from hooks over gaps, and catches himself when he falls",
+      "stamina_cost": 2, "trigger": []
     }
   ]
 }
