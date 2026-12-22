@@ -6,25 +6,7 @@
 //   inFlight                         -> true if it is still on its way (holds the out-of-tools countdown)
 //   zone(g, h)                       -> [left, right] a falling thing will hit (optional)
 import { solidAt, overlapsSolid, moveBox, overlap, cx, emit, hitBob } from './world.js';
-
-const ready = h => h.age * 1000 >= h.telegraph_ms;
-
-// Distance to a thing on his floor, ahead of him; null if behind, elsewhere or out of sight.
-export function gapAhead(g, h, sight = g.tun.bob_sight_px) {
-  const b = g.bob;
-  if (Math.abs(h.y + h.h - (b.y + b.h)) > g.T * (b.onGround ? 1.5 : 3.5)) return null; // from the air he sees further down
-  const gap = b.dir > 0 ? h.x - (b.x + b.w) : b.x - (h.x + h.w);
-  return gap >= 0 && gap <= sight ? gap : null;
-}
-
-export const isPassed = (g, h) => (g.bob.dir > 0 ? g.bob.x > h.x + h.w : g.bob.x + g.bob.w < h.x);
-
-// First floor surface at or below row r in column c (or the top of the block he tapped). Null if none.
-export function floorRow(g, c, r) {
-  if (solidAt(g, c, r)) { while (r > 0 && solidAt(g, c, r - 1)) r--; }
-  else { while (r < g.map.rows && !solidAt(g, c, r)) r++; }
-  return r >= g.map.rows || r === 0 ? null : r;
-}
+import { ready, gapAhead, isPassed, floorRow, closingOn, explode } from './hazard-util.js';
 
 export const KINDS = {
   trap: {
@@ -57,7 +39,7 @@ export const KINDS = {
       if (h.phase !== 'fall') return;
       h.y += g.tun.meteor_fall_speed * dt;
       if (!g.outcome && overlap(g.bob, h)) { h.gone = true; return hitBob(g, h); }
-      if (overlapsSolid(g, h) || h.y > g.map.h) { h.gone = true; emit(g, 'impact', { tool: h.tool, x: cx(h), y: h.y + h.h }); }
+      if (overlapsSolid(g, h) || h.y > g.map.h) { h.gone = true; emit(g, 'impact', { tool: h.tool, x: cx(h), y: h.y + h.h }); explode(g, h, cx(h), h.y + h.h); }
     },
     zone(g, h) {
       const half = h.w / 2 + g.bob.w / 2 + g.tun.meteor_safe_margin_px;
@@ -102,14 +84,6 @@ export const KINDS = {
     },
   },
 };
-
-// Time until a moving thing reaches him, given how both are moving.
-export function closingOn(g, h) {
-  const b = g.bob, rel = cx(b) - cx(h);
-  const speed = (h.vx - b.vx) * Math.sign(rel);
-  if (speed <= 0) return { passed: true };
-  return { ttc: Math.max(Math.abs(rel) - (b.w + h.w) / 2, 0) / speed };
-}
 
 export function updateHazards(g, dt) {
   for (const h of g.hazards) { h.age += dt; if (!h.gone) KINDS[h.kind].update(g, h, dt); }

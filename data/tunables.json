@@ -4,6 +4,8 @@
   "palette": {
     "tile": "#18213d",
     "tile_edge": "#34467a",
+    "soft": "#33283a",
+    "soft_edge": "#8a5a4a",
     "exit": "#a3e635",
     "bob": "#8fa3d9",
     "bob_skin": "#f3e3cf",
