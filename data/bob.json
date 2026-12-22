@@ -1,20 +1,19 @@
 {
   "moves": [
     {
-      "id": "jump",
-      "label": "Jump",
-      "stamina_cost": 1,
-      "trigger": ["trap", "boulder"],
-      "action": "jump_over",
-      "unlock_level": 1
+      "id": "jump", "label": "Jump", "unlock_group": "1a",
+      "about": "clears steps, pits, traps and boulders",
+      "stamina_cost": 1, "trigger": ["trap", "boulder"], "action": "jump_over"
     },
     {
-      "id": "backstep",
-      "label": "Step back",
-      "stamina_cost": 1,
-      "trigger": ["meteor"],
-      "action": "clear_zone",
-      "unlock_level": 1
+      "id": "instinct", "label": "Survival instinct", "unlock_group": "1b",
+      "about": "stops and waits instead of running under a meteor",
+      "stamina_cost": 0, "trigger": ["meteor"], "action": "wait_out"
+    },
+    {
+      "id": "backstep", "label": "Step back", "unlock_group": "1b",
+      "about": "steps out from under a meteor aimed at him",
+      "stamina_cost": 1, "trigger": ["meteor"], "action": "clear_zone"
     }
   ]
 }

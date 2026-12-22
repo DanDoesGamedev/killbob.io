@@ -8,7 +8,7 @@
   "shots": {
     "steps": [
       {
-        "click": "[data-level=\"0\"]"
+        "click": "[data-level=\"2\"]"
       },
       {
         "wait": 700

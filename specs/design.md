@@ -63,9 +63,12 @@ stateDiagram-v2
 
 | File | One row is | Key fields |
 |---|---|---|
-| `data/tools.json` | a god tool | `id`, `name`, `kind`, `uses`, `cooldown`, `telegraph_ms`, `hitbox`, `effect`, `color`, `hint` |
-| `data/levels.json` | a one-screen level | `id`, `name`, `tiles[]` (`#` solid, `.` air, `S` spawn, `E` exit), `tools{}` (id → uses), `bob_moves[]`, optional `tunables{}` overrides |
-| `data/bob.json` | Bob's moves | `id`, `label`, `stamina_cost`, `trigger[]` (tool ids), `action`, `unlock_level` |
+| `data/tools.json` | a god tool | `id`, `name`, `kind` (entry in `src/hazards.js` `KINDS`), `cooldown`, `telegraph_ms`, `hitbox`, `effect`, `color`, `hint` |
+| `data/worlds.json` | a world | `id`, `name`, `blurb`, `groups[]` (in play order) |
+| `data/levels.json` | a level, any size, in play order | `id`, `name`, `group`, `tiles[]` (legend: `TILES` in `src/level.js`), `tools{}` (id → uses), optional `tunables{}` |
+| `data/bob.json` | one of Bob's abilities | `id`, `label`, `about`, `unlock_group` (gained when that group is finished), `stamina_cost`, `stamina_per_s`, `trigger[]` (tool ids), `action` (entry in `src/bob.js` `ACTIONS`), `add{}` (passives: tunable += value) |
+
+**Code map:** `src/level.js` data + progression · `src/world.js` tiles, boxes, RNG · `src/hazards.js` tools in play · `src/bob.js` Bob's state machine · `src/sim.js` game loop, cooldowns, outcome · `game.js` browser shell.
 
 ```json
 { "id": "meteor", "uses": 3, "cooldown": 1.2, "telegraph_ms": 600,
