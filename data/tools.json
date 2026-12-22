@@ -32,5 +32,60 @@
     "effect": "kill_on_hit",
     "color": "#94a3b8",
     "hint": "Tap left or right of Bob. It rolls at him from that side, at that height."
+  },
+  {
+    "id": "pit",
+    "name": "Pit trap",
+    "kind": "pit",
+    "cooldown": 1.6,
+    "telegraph_ms": 900,
+    "hitbox": { "w": 28, "h": 6 },
+    "effect": "kill_on_hit",
+    "color": "#a78bfa",
+    "hint": "Tap the floor. A hidden trapdoor. If he watches you set it, he knows."
+  },
+  {
+    "id": "girder",
+    "name": "Girder",
+    "kind": "girder",
+    "cooldown": 1.4,
+    "telegraph_ms": 450,
+    "hitbox": { "w": 32, "h": 32 },
+    "effect": "kill_on_hit",
+    "color": "#facc15",
+    "hint": "Tap open space. A thin wall goes up from there and crumbles after a while."
+  },
+  {
+    "id": "plate",
+    "name": "Spike plate",
+    "kind": "plate",
+    "cooldown": 1.0,
+    "telegraph_ms": 0,
+    "hitbox": { "w": 28, "h": 6 },
+    "effect": "kill_on_hit",
+    "color": "#fb7185",
+    "hint": "Tap the floor. Bites only if Bob stands on it, so make him stop there."
+  },
+  {
+    "id": "vent",
+    "name": "Flame vent",
+    "kind": "vent",
+    "cooldown": 1.6,
+    "telegraph_ms": 700,
+    "hitbox": { "w": 20, "h": 6 },
+    "effect": "kill_on_hit",
+    "color": "#fb923c",
+    "hint": "Tap the floor. Spews fire on a timer. He waits for the gap."
+  },
+  {
+    "id": "axe",
+    "name": "Swinging axe",
+    "kind": "axe",
+    "cooldown": 1.8,
+    "telegraph_ms": 600,
+    "hitbox": { "w": 20, "h": 20 },
+    "effect": "kill_on_hit",
+    "color": "#cbd5e1",
+    "hint": "Tap under a ceiling. Swings low, but not down to the floor."
   }
 ]
