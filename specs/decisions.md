@@ -76,3 +76,5 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-22 | World 1 is always fully open; after it the next 2 unbeaten levels are open (`open_ahead`) | #24. A single hard level never blocks you, and the hub's screenshot steps still reach 1-5 in a fresh browser |  |
 | 2026-12-22 | Holding a tool on touch pauses the game while its help is up; hovering with a mouse does not | #24. The finger that would play is busy holding |  |
 | 2026-12-22 | The panel lists Bob's newest 5 moves and counts the rest | #24. By World 6 he has 21, which covered the level |  |
+| 2026-12-22 | The editor's level is exactly a row of data/levels.json; Play this runs it through the same createGame | #7. Nothing to convert, so an export can't differ from what was tested |  |
+| 2026-12-22 | In the editor, dragging paints and a Scroll brush pans; pasted levels can't set tunables, and their text is escaped | #7. Painting needs the drag. A level from a stranger should not be able to hang or script the page |  |

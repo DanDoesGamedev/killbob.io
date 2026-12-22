@@ -46,6 +46,12 @@
   "tip_delay_ms": 400,
   "panel_moves": 5,
 
+  "editor_cell_px": 28,
+  "editor_min": [10, 5],
+  "editor_max": [120, 30],
+  "editor_undo": 60,
+  "editor_look_s": 120,
+
   "shared_cooldown": 0.5,
   "cooldown_escalation": 0.4,
   "chain_window_s": 2.5,
