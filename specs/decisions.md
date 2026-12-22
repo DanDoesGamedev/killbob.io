@@ -78,3 +78,4 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-22 | The panel lists Bob's newest 5 moves and counts the rest | #24. By World 6 he has 21, which covered the level |  |
 | 2026-12-22 | The editor's level is exactly a row of data/levels.json; Play this runs it through the same createGame | #7. Nothing to convert, so an export can't differ from what was tested |  |
 | 2026-12-22 | In the editor, dragging paints and a Scroll brush pans; pasted levels can't set tunables, and their text is escaped | #7. Painting needs the drag. A level from a stranger should not be able to hang or script the page |  |
+| 2026-12-22 | Difficulty limits are tested on every push: random tapping wins at most 2 in 3 on any level, a beginner at least 1 in 4, a regular or expert planner at least 7 in 10 | Asked for in the update. Fixed seeds, so the numbers never wobble; levels run in parallel (about 10 s) |  |
