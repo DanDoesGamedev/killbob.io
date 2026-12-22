@@ -6,10 +6,11 @@ import { createPips } from './src/bob-art.js';
 import { drawGame, STATE_COLOUR } from './src/draw.js';
 import { createCamera, resizeCamera, updateCamera, snapTo, pan, zoomBy, toWorld } from './src/camera.js';
 import { createPrompts, notePromptEvents, duePrompt, advancePrompt, promptSpot } from './src/prompts.js';
+import { createBarker, bark } from './src/barks.js';
 import { attachInput } from './src/input.js';
 
 const load = f => fetch(`data/${f}`).then(r => { if (!r.ok) throw new Error(`data/${f}: ${r.status}`); return r.json(); });
-const [tunables, tools, levels, bob, worlds] = await Promise.all(['tunables.json', 'tools.json', 'levels.json', 'bob.json', 'worlds.json'].map(load));
+const [tunables, tools, levels, bob, worlds, barks] = await Promise.all(['tunables.json', 'tools.json', 'levels.json', 'bob.json', 'worlds.json', 'barks.json'].map(load));
 const data = { tunables, tools, levels, bob, worlds };
 const dataErrors = validateData(data);
 if (dataErrors.length) console.error('KiLLBOB data errors:\n' + dataErrors.join('\n'));
@@ -21,6 +22,7 @@ const canvas = $('game'), ctx = canvas.getContext('2d'), overlay = $('overlay'),
 let game = null, cam = null, selected = null, hover = null, resultTimer = null, last = performance.now();
 let prompts = null, prompt = null; // tutorial prompts for this level; the one on screen now
 let effects = [], pips = null, phase = 0;
+let barker = null, bubble = null; // { text, t } over Bob's head
 
 // ---------- progress (per browser, optional) ----------
 const store = {
@@ -93,6 +95,7 @@ function startLevel(i) {
   clearTimeout(resultTimer);
   resultTimer = null;
   game = createGame(data, i, (Math.random() * 2 ** 32) >>> 0);
+  barker = createBarker(barks, game.tun); bubble = null;
   effects = []; pips = createPips(game.tun); phase = 0;
   selected = Object.keys(game.tools)[0];
   closePrompt();
@@ -290,6 +293,9 @@ function frame(now) {
     input.update(dt);
     if (!prompt) step(game, dt);
     if (prompts) notePromptEvents(prompts, game.events);
+    const said = !prompt && bark(barker, game, dt, BOB);
+    if (said) bubble = { text: said.text, t: 0 };
+    if (bubble && (bubble.t += dt) > tunables.bark_show_s) bubble = null;
     consumeEvents(dt);
     const due = !prompt && prompts && duePrompt(prompts, game);
     if (due) openPrompt(due);
@@ -298,7 +304,7 @@ function frame(now) {
     syncToolbar();
     syncPanel();
     syncPrep();
-    drawGame(ctx, game, { cam, dpr: canvas.width / cam.vw, ghost: ghost(), noGo: noGoX(game), effects, pips, phase, dt, tunables, spot: prompt && (promptSpot(prompt, game) || { x: 0, y: 0, r: 0 }) });
+    drawGame(ctx, game, { cam, dpr: canvas.width / cam.vw, ghost: ghost(), bubble: prompt ? null : bubble, noGo: noGoX(game), effects, pips, phase, dt, tunables, spot: prompt && (promptSpot(prompt, game) || { x: 0, y: 0, r: 0 }) });
     if (game.outcome && !resultTimer) resultTimer = setTimeout(finish, tunables.result_delay_ms);
   }
   requestAnimationFrame(frame);

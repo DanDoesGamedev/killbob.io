@@ -158,6 +158,14 @@
   "prep_skip_mult": 6,
   "prep_cooldown_mult": 3,
 
+  "bark_gap_s": 6,
+  "bark_chance": 0.55,
+  "bark_show_s": 2.6,
+  "bark_idle_s": 7,
+  "bark_window_s": 1,
+  "bark_near_px": 75,
+  "bark_far_px": 170,
+
   "stage_max_w_px": 1100,
   "stage_max_aspect": 1.15,
   "camera_view_h_px": 400,

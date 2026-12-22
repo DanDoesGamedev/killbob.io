@@ -1,0 +1,68 @@
+{
+  "start": [
+    "Morning. Which one of you is the god?",
+    "Another door. Another idiot with a toolbox.",
+    "I've got a good feeling about today.",
+    "{bob}, reporting for not dying.",
+    "Same floor as yesterday. Different traps, I bet.",
+    "Left, right, left, right. Nailed it.",
+    "Is it me, or is the ceiling staring?"
+  ],
+  "dodge": [
+    "Nope.",
+    "Saw it.",
+    "You telegraphed that.",
+    "Too slow, sky person.",
+    "That was meant for me? Sweet.",
+    "I do my own stunts.",
+    "{bob} one, physics nil.",
+    "My gran throws harder."
+  ],
+  "near_miss": [
+    "Ooh. Breezy.",
+    "That parted my hair.",
+    "Close! Frame that one.",
+    "I felt that in my insurance.",
+    "Millimetres. Shame.",
+    "Okay, that one had intent."
+  ],
+  "missed_window": [
+    "I was RIGHT there. Exhausted. And you did nothing.",
+    "Legs gone, no breath, and you're reading tooltips?",
+    "That was your chance. Write it down.",
+    "Free kill, going once, going twice... gone.",
+    "I couldn't have dodged a cough. Well done, you.",
+    "Out of puff and still alive. Says a lot about you.",
+    "Even {bob} would have killed {bob} there."
+  ],
+  "wasted": [
+    "Nice hole. Nobody in it.",
+    "You hit the floor. The floor is fine.",
+    "Was that aimed at someone?",
+    "Do those cost money?",
+    "Lovely. Do the wall next.",
+    "Redecorating?"
+  ],
+  "panic": [
+    "NOPE nope nope nope",
+    "Legs! Do something!",
+    "I regret the running commentary!",
+    "This is fine this is fine",
+    "Not like this!",
+    "Which way is the door?!"
+  ],
+  "escape": [
+    "And that's a full shift. Bye.",
+    "Same time tomorrow?",
+    "{bob} has left the building.",
+    "You had one job.",
+    "Tell the ceiling I said hi."
+  ],
+  "idle": [
+    "Hello? Anyone up there?",
+    "I could do this with my eyes shut. I am, actually.",
+    "Is it your lunch break?",
+    "Take your time. I'm only escaping.",
+    "Blink twice if you've dropped the mouse."
+  ]
+}

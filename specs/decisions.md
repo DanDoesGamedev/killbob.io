@@ -69,3 +69,4 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-22 | With HP to spare, a fall costs 1 HP and puts him back on the last ground that is still there | Otherwise +1 HP means nothing against pits |  |
 | 2026-12-22 | Setup phase: tools placed before Bob arrives are frozen until he clocks in; cooldowns run 3x faster meanwhile | #18. A gauntlet that burns out before he comes would be pointless |  |
 | 2026-12-22 | Space = hold to skip during setup, camera lock otherwise | One key, never both at once |  |
+| 2026-12-22 | Barks have their own randomness and never touch the rules | Same seed, same Bob, whether he talks or not (tested) |  |
