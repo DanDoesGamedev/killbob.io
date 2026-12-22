@@ -1,7 +1,7 @@
 // Draws the level, the tools in play and the effects. Reads the game, never changes it.
 import { solidAt, tileAt } from './world.js';
 import { drawBody, drawPips, poseFor } from './bob-art.js';
-import { edgeMarker } from './camera.js';
+import { edgeMarker, toScreen } from './camera.js';
 
 const TAU = Math.PI * 2;
 export const STATE_COLOUR = { Run: 'bob', Think: 'think', Dodge: 'dodge', Panic: 'panic', Dead: 'dead', Exit: 'exit' };
@@ -93,7 +93,8 @@ export function drawGame(ctx, g, view) {
   drawEffects(ctx, view.effects);
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawMarker(ctx, g, cam, P, bg);
+  if (view.spot) drawSpotlight(ctx, cam, view.spot, P, tun);
+  else drawMarker(ctx, g, cam, P, bg);
 }
 
 function drawTile(ctx, g, c, r, P, T, bg) {
@@ -132,6 +133,18 @@ function drawEffects(ctx, effects) {
     } else label(ctx, f.text, f.x, f.y - p * 18, f.color, 12);
     ctx.restore();
   }
+}
+
+// A tutorial prompt is up: dim everything but one circle.
+function drawSpotlight(ctx, cam, spot, P, tun) {
+  const s = toScreen(cam, spot.x, spot.y), r = spot.r * cam.zoom;
+  ctx.fillStyle = `rgba(4, 7, 16, ${tun.prompt_dim})`;
+  ctx.beginPath(); ctx.rect(0, 0, cam.vw, cam.vh);
+  if (r) ctx.arc(s.x, s.y, r, 0, TAU, true);
+  ctx.fill('evenodd');
+  if (!r) return;
+  ctx.strokeStyle = P.think; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(s.x, s.y, r + 2 * Math.sin(performance.now() / 180), 0, TAU); ctx.stroke();
 }
 
 // Bob is off-screen: an arrow on the edge pointing at him, in his state colour.

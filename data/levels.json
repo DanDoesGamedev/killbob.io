@@ -17,7 +17,12 @@
       "...###########....E.",
       "####################"
     ],
-    "tools": {"meteor": 4}
+    "tools": {"meteor": 4},
+    "prompts": [
+      {"when": {"at": 0.5}, "show": "bob", "text": "This is {bob}. He wants out. He can't jump yet, so he turns back at every ledge."},
+      {"show": "tool:meteor", "text": "You are the level. This is your toolbox: one tool, four uses."},
+      {"when": {"bob_col": 8.4}, "show": "lead", "do": "meteor", "text": "A meteor takes a second to land and {bob} keeps walking, so aim ahead of him. Tap the light."}
+    ]
   },
   {
     "id": "leg-one",
@@ -37,7 +42,11 @@
       "####################",
       "####################"
     ],
-    "tools": {"meteor": 4}
+    "tools": {"meteor": 4},
+    "prompts": [
+      {"when": {"at": 0.4}, "show": "exit", "text": "He can jump now, so steps won't stop him. If he reaches this door, he wins."},
+      {"when": {"bob_col": 3}, "show": "bob", "text": "He still can't spot danger. Drop a meteor ahead of him before he gets to the door."}
+    ]
   },
   {
     "id": "first-blood",
@@ -57,7 +66,12 @@
       "####################",
       "####################"
     ],
-    "tools": {"trap": 3, "meteor": 3, "boulder": 2}
+    "tools": {"meteor": 5},
+    "prompts": [
+      {"when": {"at": 0.5}, "show": "bob", "text": "New trick: survival instinct. He sees a meteor's shadow ahead and waits for it to pass."},
+      {"when": {"bob_col": 8}, "show": "tile:9,8", "do": "meteor", "text": "In mid-air he can't change his mind. He's about to jump this step: drop a meteor where he lands."},
+      {"when": {"event": "dodge"}, "show": "bob", "text": "The arc over his head is stamina. Dodging costs a pip. When it's empty he panics, and that's your moment."}
+    ]
   },
   {
     "id": "mind-the-gap",
@@ -77,26 +91,34 @@
       "######.######.######",
       "######.######.######"
     ],
-    "tools": {"trap": 2, "meteor": 3, "boulder": 2}
+    "tools": {"trap": 3, "meteor": 3},
+    "prompts": [
+      {"when": {"at": 0.4}, "show": "tool:trap", "text": "New tool: the trap. It goes on the floor and takes a moment to arm. If he sees it coming he jumps it."},
+      {"when": {"bob_col": 4.0}, "show": "tile:7,9", "do": "trap", "text": "He has to jump this pit, and he lands just past it. Put the trap there."}
+    ]
   },
   {
     "id": "low-ceiling",
     "name": "Low ceiling",
     "group": "1c",
     "tiles": [
-      "....................",
-      "....................",
-      "....................",
-      "....................",
-      "....................",
-      "....................",
-      "....................",
-      ".......########.....",
-      "....................",
-      ".S..##..........#.E.",
-      "####################",
-      "####################"
+      "..........................",
+      "..........................",
+      "..........................",
+      "..........................",
+      "..........................",
+      "..........................",
+      "..........................",
+      "........###########.......",
+      "........###########.......",
+      ".S...................#..E.",
+      "##########################",
+      "##########################"
     ],
-    "tools": {"trap": 2, "meteor": 2, "boulder": 3}
+    "tools": {"trap": 2, "meteor": 2, "boulder": 2},
+    "prompts": [
+      {"when": {"at": 0.4}, "show": "tool:boulder", "text": "New tool: the boulder. Tap left or right of {bob} and it rolls at him from that side. In the open he jumps it."},
+      {"when": {"bob_col": 9.2}, "show": "tile:16,9", "do": "boulder", "text": "No room to jump in here. Send a boulder down the tunnel."}
+    ]
   }
 ]

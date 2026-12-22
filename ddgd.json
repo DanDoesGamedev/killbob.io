@@ -8,10 +8,13 @@
   "shots": {
     "steps": [
       {
-        "click": "[data-level=\"2\"]"
+        "click": "[data-level=\"4\"]"
       },
       {
-        "wait": 700
+        "wait": 900
+      },
+      {
+        "click": "[data-skip]"
       },
       {
         "click": "[data-tool=\"boulder\"]"

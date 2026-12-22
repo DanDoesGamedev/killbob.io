@@ -62,6 +62,8 @@
   "zoom_max": 2.6,
   "pan_keys_px_s": 700,
   "tap_slop_px": 9,
+  "prompt_dim": 0.72,
+  "prompt_forgive_px": 26,
 
   "run_cycle_rad_per_px": 0.17,
   "pip_arc_px": 19,
