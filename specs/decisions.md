@@ -56,3 +56,7 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-22 | Gaps: he picks the cheapest crossing he can afford (plain jump free, then double jump, sprint, both); if tired he turns back and returns with more stamina | One planner, no per-level scripting |  |
 | 2026-12-22 | Roll is a reflex for 2 pips when something is about to touch him on the ground; under 2 pips he is hit | Drain-then-hit is the puzzle of 3-4 |  |
 | 2026-12-22 | New tile `=`: low barrier, solid top half | Something to slide under |  |
+| 2026-12-22 | Combat lives in `src/combat.js`: stomp, sword, deflect (reflex, like roll), mining | #16 |  |
+| 2026-12-22 | Sword recovery (0.2 s standing still) is the player's window | Source notes ask for it; it stops the sword being free |  |
+| 2026-12-22 | Deflected bullets kill any unit they hit; deflected bananas vanish | Answers "bananas?" in #16 simply |  |
+| 2026-12-22 | Smash (#6) and Mining both stay | Dan, 2026-12-22. Smash is a costly instant answer; mining is cheap and slow |  |

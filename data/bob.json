@@ -24,7 +24,7 @@
     {
       "id": "sprint", "label": "Sprint", "unlock_group": "2b",
       "about": "outruns what chases him and clears wider gaps, 1 pip per half second",
-      "stamina_cost": 0, "stamina_per_s": 2, "trigger": ["goblin"], "action": "outrun", "prefer": 1
+      "stamina_cost": 0, "stamina_per_s": 2, "trigger": ["goblin"], "action": "outrun", "prefer": 0.5
     },
     {
       "id": "roll", "label": "Dodge roll", "unlock_group": "3a",
@@ -44,6 +44,26 @@
     {
       "id": "double_jump", "label": "Double jump", "unlock_group": "5b",
       "about": "jumps again in mid-air when the landing looks bad",
+      "stamina_cost": 1, "trigger": []
+    },
+    {
+      "id": "stomp", "label": "Stomp", "unlock_group": "3b",
+      "about": "lands on small enemies and squashes them",
+      "stamina_cost": 1, "trigger": ["goomba"], "action": "stomp", "prefer": 2
+    },
+    {
+      "id": "sword", "label": "Sword lunge", "unlock_group": "4a",
+      "about": "stabs what stands in his way, then needs a moment to recover",
+      "stamina_cost": 1, "trigger": ["goblin", "goomba"], "action": "sword", "prefer": 1
+    },
+    {
+      "id": "deflect", "label": "Deflect", "unlock_group": "4b",
+      "about": "knocks bullets and bananas back with the sword",
+      "stamina_cost": 1, "trigger": ["bullet", "banana"], "action": "deflect", "prefer": 1
+    },
+    {
+      "id": "mining", "label": "Mining", "unlock_group": "5d",
+      "about": "digs through cracked ground and girders, one tile at a time",
       "stamina_cost": 1, "trigger": []
     }
   ]

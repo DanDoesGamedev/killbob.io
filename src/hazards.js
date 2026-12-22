@@ -7,6 +7,7 @@
 //   zone(g, h)                       -> [left, right] he must not stand in (optional)
 //   safe(g, h)                       -> true when he could run through right now (things on a timer)
 //   poke(g, h)                       -> the player tapped it (returns true if that did something)
+//   deflect(g, h)                    -> Bob's sword knocked it back
 //   unit                             -> 'small' | 'big' | 'gun' for things Bob can fight
 //   recurring                        -> true if it stays a threat after he has dodged it once
 import { solidAt, overlapsSolid, moveBox, overlap, cx, emit, hitBob } from './world.js';

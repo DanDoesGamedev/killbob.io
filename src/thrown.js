@@ -67,6 +67,7 @@ export const THROWN_KINDS = {
   },
   bananabomb: {
     inFlight: true,
+    deflect(g, h) { h.gone = true; },
     update(g, h, dt) {
       if (h.phase === 'telegraph' && ready(h)) h.phase = 'fall';
       if (h.phase !== 'fall') return;

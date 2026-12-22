@@ -2,6 +2,7 @@
 // ACTS run instead of the state machine while b.act is set: update() steers him and returns false when it is over.
 import { solidAt, overlapsSolid, overlap, cx, emit } from './world.js';
 import { KINDS } from './hazards.js';
+import { COMBAT_ACTS, COMBAT_ACTIONS, incoming } from './combat.js';
 import { pay, canAfford, drain, jump, runSpeed } from './bob.js';
 
 export function startAct(g, kind, move, extra = {}) {
@@ -33,6 +34,7 @@ export function imminent(g, h, secs) {
 export const anyImminent = (g, secs) => g.hazards.find(h => !h.friendly && imminent(g, h, secs));
 
 export const ACTS = {
+  ...COMBAT_ACTS,
   slide: {
     pose: 'slide',
     start(g) { setHeight(g, g.tun.bob_slide_h); },
@@ -92,6 +94,7 @@ export const ACTS = {
 const headroom = g => { const b = g.bob, r = Math.floor((b.y - 8) / g.T); return !solidAt(g, Math.floor((b.x + 1) / g.T), r) && !solidAt(g, Math.floor((b.x + b.w - 1) / g.T), r); };
 
 export const MOVE_ACTIONS = {
+  ...COMBAT_ACTIONS,
   // Under anything that leaves a gap above the floor: an axe, a boulder at head height, a turret's fire.
   slide_under: {
     fits(g, m, th) {
@@ -131,6 +134,12 @@ export const MOVE_ACTIONS = {
 export function reflexes(g) {
   const b = g.bob, has = g.has;
   if (b.act || g.outcome) return;
+  // Something flying at him: the sword is up before he has time to think.
+  if (has.deflect && b.onGround && incoming(g)) {
+    if (b.state === 'Dodge' && b.move?.id === 'deflect') b.timer = 0; // already paid for when he decided
+    else if (!pay(g, has.deflect)) return;
+    return startAct(g, 'parry', has.deflect);
+  }
   // About to be hit on the ground: roll, if he has two pips.
   if (has.roll && b.onGround && b.iframes <= 0 && anyImminent(g, g.tun.roll_ttc)) {
     if (b.state === 'Dodge' && b.move?.id === 'roll') b.timer = 0; // already paid for when he decided

@@ -50,7 +50,11 @@ export const UNIT_KINDS = {
       if (!ready(h)) return;
       h.vx = h.dir * g.tun.goomba_speed;
       walk(g, h, dt);
-      if (!g.outcome && overlap(g.bob, h)) hitBob(g, h);
+      if (!g.outcome && overlap(g.bob, h)) {
+        const b = g.bob;
+        if (g.has.stomp && b.vy > 0 && b.y + b.h < h.y + h.h * 0.75) { b.vy = -g.tun.stomp_bounce_px_s; return killUnit(g, h, 'stomp'); }
+        hitBob(g, h);
+      }
       if (h.age > g.tun.unit_life_s) h.gone = true;
     },
     perceive: (g, h) => seen(g, h, g.tun.unit_sight_px),
@@ -118,11 +122,12 @@ export const UNIT_KINDS = {
 
   bullet: {
     inFlight: true,
+    deflect(g, h) { h.friendly = true; h.vx = -h.vx; h.vy = -h.vy; },
     update(g, h, dt) {
       h.x += h.vx * dt; h.y += h.vy * dt;
       const c = Math.floor(cx(h) / g.T), r = Math.floor(cy(h) / g.T);
       if (h.friendly) { // knocked back by Bob: takes out whatever unit it meets
-        const u = g.hazards.find(o => !o.gone && o.kind === 'turret' && overlap(o, h));
+        const u = g.hazards.find(o => !o.gone && UNIT_KINDS[o.kind]?.unit && overlap(o, h));
         if (u) { h.gone = true; return killUnit(g, u, 'deflect'); }
       } else if (!g.outcome && overlap(g.bob, h)) { h.gone = true; return hitBob(g, h); }
       if (solidAt(g, c, r) || h.x < -40 || h.x > g.map.w + 40 || h.y > g.map.h || h.age > 3) h.gone = true;
