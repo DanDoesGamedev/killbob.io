@@ -56,6 +56,7 @@ export function validateData(data, { kinds, actions, effects }) {
   for (const t of data.tools) {
     if (!kinds.includes(t.kind)) errors.push(`tool ${t.id}: unknown kind "${t.kind}"`);
     if (!effects.includes(t.effect)) errors.push(`tool ${t.id}: unknown effect "${t.effect}"`);
+    if (!t.hint || !t.about) errors.push(`tool ${t.id}: needs a "hint" (how to use it) and an "about" (how it behaves)`);
   }
   for (const m of data.bob.moves) {
     if (m.action && !actions.includes(m.action)) errors.push(`bob move ${m.id}: unknown action "${m.action}"`);

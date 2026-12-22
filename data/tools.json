@@ -8,7 +8,8 @@
     "hitbox": { "w": 20, "h": 10 },
     "effect": "kill_on_hit",
     "color": "#fb7185",
-    "hint": "Tap the floor. It takes a moment to arm."
+    "hint": "Tap the floor. It takes a moment to arm.",
+    "about": "Waits where you put it. {bob} jumps it if he sees it in time and has the stamina."
   },
   {
     "id": "meteor",
@@ -20,7 +21,8 @@
     "crater_px": 22,
     "effect": "kill_on_hit",
     "color": "#f97316",
-    "hint": "Tap anywhere. A shadow shows first, then it falls."
+    "hint": "Tap anywhere. A shadow shows first, then it falls.",
+    "about": "{bob} watches the shadow and stops short of it. Drop it where he is about to be. It digs holes in cracked ground."
   },
   {
     "id": "boulder",
@@ -31,7 +33,8 @@
     "hitbox": { "w": 26, "h": 26 },
     "effect": "kill_on_hit",
     "color": "#94a3b8",
-    "hint": "Tap left or right of Bob. It rolls at him from that side, at that height."
+    "hint": "Tap left or right of {bob}. It rolls at him from that side, at that height.",
+    "about": "Rolls until it hits a wall. {bob} jumps it, so send it when he is tired or boxed in by a low roof."
   },
   {
     "id": "pit",
@@ -42,7 +45,8 @@
     "hitbox": { "w": 28, "h": 6 },
     "effect": "kill_on_hit",
     "color": "#a78bfa",
-    "hint": "Tap the floor. A hidden trapdoor. If he watches you set it, he knows."
+    "hint": "Tap the floor. A hidden trapdoor. If he watches you set it, he knows.",
+    "about": "Opens a moment after he steps on it. Useless if he saw you place it."
   },
   {
     "id": "girder",
@@ -53,7 +57,8 @@
     "hitbox": { "w": 32, "h": 32 },
     "effect": "kill_on_hit",
     "color": "#facc15",
-    "hint": "Tap open space. A thin wall goes up from there and crumbles after a while."
+    "hint": "Tap open space. A thin wall goes up from there and crumbles after a while.",
+    "about": "Blocks the way and turns boulders back. {bob} climbs, digs or waits it out, depending on what he has learned."
   },
   {
     "id": "plate",
@@ -64,7 +69,8 @@
     "hitbox": { "w": 28, "h": 6 },
     "effect": "kill_on_hit",
     "color": "#fb7185",
-    "hint": "Tap the floor. Bites only if Bob stands on it, so make him stop there."
+    "hint": "Tap the floor. Bites only if {bob} stands on it, so make him stop there.",
+    "about": "Safe to run across, deadly to stand on. Make him wait on it: a meteor shadow just ahead works."
   },
   {
     "id": "vent",
@@ -75,7 +81,8 @@
     "hitbox": { "w": 20, "h": 6 },
     "effect": "kill_on_hit",
     "color": "#fb923c",
-    "hint": "Tap the floor. Spews fire on a timer. He waits for the gap."
+    "hint": "Tap the floor. Spews fire on a timer. He waits for the gap.",
+    "about": "Fire on, fire off. He stops and waits for the gap, which is a good moment for something else."
   },
   {
     "id": "axe",
@@ -86,7 +93,8 @@
     "hitbox": { "w": 20, "h": 20 },
     "effect": "kill_on_hit",
     "color": "#cbd5e1",
-    "hint": "Tap under a ceiling. Swings low, but not down to the floor."
+    "hint": "Tap under a ceiling. Swings low, but not down to the floor.",
+    "about": "Swings from the ceiling in a steady rhythm. {bob} times it, or slides under once he can."
   },
   {
     "id": "goomba",
@@ -97,7 +105,8 @@
     "hitbox": { "w": 20, "h": 18 },
     "effect": "kill_on_hit",
     "color": "#d97706",
-    "hint": "Tap the floor. Walks, bumps and turns. Bob backs off from it, so catch him between two things."
+    "hint": "Tap the floor. Walks, bumps and turns. {bob} backs off from it, so catch him between two things.",
+    "about": "Walks and turns at walls. {bob} retreats from it until he learns to stomp."
   },
   {
     "id": "goblin",
@@ -108,7 +117,8 @@
     "hitbox": { "w": 20, "h": 28 },
     "effect": "kill_on_hit",
     "color": "#4ade80",
-    "hint": "Tap the floor. Patrols, then charges Bob and swings an axe."
+    "hint": "Tap the floor. Patrols, then charges {bob} and swings an axe.",
+    "about": "Patrols, spots him, charges. {bob} runs from it until he finds a sword."
   },
   {
     "id": "turret",
@@ -119,7 +129,8 @@
     "hitbox": { "w": 22, "h": 24 },
     "effect": "kill_on_hit",
     "color": "#e879f9",
-    "hint": "Tap the floor. Sweeps side to side, stops to shoot when Bob is close."
+    "hint": "Tap the floor. Sweeps side to side, stops to shoot when {bob} is close.",
+    "about": "Sweeps, stops, shoots. {bob} rolls or slides under shots, and later bats them back."
   },
   {
     "id": "sheep",
@@ -132,7 +143,8 @@
     "crater_px": 60,
     "effect": "kill_on_hit",
     "color": "#f1f5f9",
-    "hint": "Tap left or right of Bob. It trots in from that side. Tap the sheep to light a 5 s fuse."
+    "hint": "Tap left or right of {bob}. It trots in from that side. Tap the sheep to light a 5 s fuse.",
+    "about": "Wanders harmlessly until you tap it. Then it blows a big hole in cracked ground and in {bob}."
   },
   {
     "id": "banana",
@@ -145,6 +157,7 @@
     "crater_px": 24,
     "effect": "kill_on_hit",
     "color": "#fde047",
-    "hint": "Tap anywhere. 3 to 5 exploding bananas fall around Bob."
+    "hint": "Tap anywhere. 3 to 5 exploding bananas fall around {bob}.",
+    "about": "Lands anywhere near him, so it is luck more than aim. It digs cracked ground too."
   }
 ]

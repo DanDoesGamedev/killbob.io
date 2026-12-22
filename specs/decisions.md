@@ -73,3 +73,6 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-22 | Axe hangs shorter (90 px) and swings slower (3.6 s) so a patient Bob can also run past it; vents and axes are judged with a 0.05 s margin | Without Slide an axe was a certain kill, and vents killed him by rounding error |  |
 | 2026-12-22 | A goomba won't climb out while Bob is standing on it; a cornered Bob jumps at once instead of backing into the wall | Dropping one at his feet was a free kill |  |
 | 2026-12-22 | Worlds 2 to 6 are generated as stairs, valleys, ledges and tunnels on the same tile rules as World 1; tool counts are set so tapping at random usually loses and planning wins | #25 to #29. Measured with npm run balance, not guessed |  |
+| 2026-12-22 | World 1 is always fully open; after it the next 2 unbeaten levels are open (`open_ahead`) | #24. A single hard level never blocks you, and the hub's screenshot steps still reach 1-5 in a fresh browser |  |
+| 2026-12-22 | Holding a tool on touch pauses the game while its help is up; hovering with a mouse does not | #24. The finger that would play is busy holding |  |
+| 2026-12-22 | The panel lists Bob's newest 5 moves and counts the rest | #24. By World 6 he has 21, which covered the level |  |

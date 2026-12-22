@@ -1,6 +1,9 @@
 // KiLLBOB: browser shell. Rules live in src/sim.js; content in data/*.json.
 import { createGame, step, useTool, poke, noGoX, previewPlacement, validateData, overwhelmed } from './src/sim.js';
-import { unlockedBy, levelCode, levelsOf } from './src/level.js';
+import { unlockedBy, levelCode, worldOf } from './src/level.js';
+import { store, cleanName, esc, openLevels } from './src/progress.js';
+import { menuHtml, bookHtml, toolEntry } from './src/menu.js';
+import { attachTips } from './src/tip.js';
 import { showLevelUp } from './src/levelup.js';
 import { createPips } from './src/bob-art.js';
 import { drawGame, STATE_COLOUR } from './src/draw.js';
@@ -15,7 +18,7 @@ const data = { tunables, tools, levels, bob, worlds };
 const dataErrors = validateData(data);
 if (dataErrors.length) console.error('KiLLBOB data errors:\n' + dataErrors.join('\n'));
 
-const P = tunables.palette;
+const P = tunables.palette, TOUCH = matchMedia('(pointer: coarse)').matches;
 const $ = id => document.getElementById(id);
 const canvas = $('game'), ctx = canvas.getContext('2d'), overlay = $('overlay'), toolbar = $('toolbar'), panel = $('panel');
 
@@ -25,13 +28,11 @@ let effects = [], pips = null, phase = 0;
 let barker = null, bubble = null; // { text, t } over Bob's head
 
 // ---------- progress (per browser, optional) ----------
-const store = {
-  get() { try { return JSON.parse(localStorage.getItem('killbob.beaten') || '[]'); } catch { return []; } },
-  add(id) { try { const s = new Set(this.get()); s.add(id); localStorage.setItem('killbob.beaten', JSON.stringify([...s])); } catch {} },
-};
+let name = cleanName(store.read('name', '')), world = null; // the world open in stage select
+const beaten = () => store.read('beaten', []), played = () => store.read('played', []);
 
 // ---------- screens ----------
-function showOverlay(html) { overlay.innerHTML = html; overlay.hidden = false; overlay.querySelector('button')?.focus(); }
+function showOverlay(html) { overlay.innerHTML = html; overlay.hidden = false; overlay.scrollTop = 0; (overlay.querySelector('.next:not(:disabled), .primary') ?? overlay.querySelector('button'))?.focus({ preventScroll: true }); }
 function hideOverlay() { overlay.hidden = true; overlay.innerHTML = ''; }
 
 function showMenu() {
@@ -42,41 +43,38 @@ function showMenu() {
   $('lock').hidden = true;
   $('levelName').textContent = '';
   clearTimeout(resultTimer);
-  const beaten = new Set(store.get());
-  showOverlay(`<div class="card">
-    <h1>KiLL<span>BOB</span></h1>
-    <p>Bob runs the level. You are the level. Stop him before he reaches the door.</p>
-    ${worlds.filter(w => levelsOf(data, w).length).map(w => `<h3>${w.name}</h3><ol class="levels">${levelsOf(data, w).map(i => `<li><button data-level="${i}"><b>${levelCode(data, i)}</b>${levels[i].name}
-      ${beaten.has(levels[i].id) ? '<span class="done">✓ killed</span>' : ''}</button></li>`).join('')}</ol>`).join('')}
-    <p>Pick a tool, then tap the level. Bob dodges while he has stamina. Wear him down, then finish him.</p>
-    <a class="ddgd-quit" href="/">Quit game</a>
-  </div>`);
+  showOverlay(menuHtml(data, { beaten: beaten(), name, world }));
 }
+const showBook = () => showOverlay(bookHtml(data, { beaten: beaten(), played: played(), name }));
+overlay.addEventListener('input', e => { if (e.target.id === 'bobName') { name = cleanName(e.target.value); store.write('name', name); } });
+overlay.addEventListener('keydown', e => { if (e.target.id === 'bobName' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } }); // or Enter would land on the button that gets focus next
+overlay.addEventListener('change', e => { if (e.target.id === 'bobName') showMenu(); });
 
 // Winning the last level of a group: Bob levels up before the result card.
 function finish() {
   const gained = game.outcome.result === 'won' ? unlockedBy(data, game.levelIndex) : [];
   if (!gained.length) return showResult();
-  showLevelUp(overlay, { abilities: gained, name: 'Bob', palette: P, background: tunables.background,
+  showLevelUp(overlay, { abilities: gained, name: esc(name), palette: P, background: tunables.background,
     reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, onDone: showResult });
 }
 
 function showResult() {
   const o = game.outcome, i = game.levelIndex, lv = levels[i];
-  const next = i + 1 < levels.length ? i + 1 : null;
   let title, line;
   if (o.result === 'won') {
-    store.add(lv.id);
-    title = 'Bob is dead.';
+    store.addTo('beaten', lv.id);
+    title = `${name} is dead.`;
     line = o.reason === 'fell' ? 'He fell.' : `Killed by ${tools.find(t => t.id === o.reason)?.name.toLowerCase() ?? o.reason}.`;
   } else {
     [title, line] = {
-      escaped: ['Bob got out.', 'Watch his stamina. A tired Bob can\'t dodge.'],
-      out_of_tools: ['Out of tools.', 'Every tool spent and Bob still standing.'],
-      stuck: ['Bob gives up waiting.', 'He was stuck and you let him be. That counts as his win.'],
+      escaped: [`${name} got out.`, `Watch his stamina. A tired ${name} can't dodge.`],
+      out_of_tools: ['Out of tools.', `Every tool spent and ${name} still standing.`],
+      stuck: [`${name} gives up waiting.`, 'He was stuck and you let him be. That counts as his win.'],
     }[o.reason];
   }
-  showOverlay(`<div class="card"><h2>${title}</h2><p>${line}</p>
+  const next = openLevels(data, beaten())[i + 1] ? i + 1 : null;
+  world = null;
+  showOverlay(`<div class="card"><h2>${esc(title)}</h2><p>${esc(line)}</p>
     <div class="row">
       ${o.result === 'won' && next !== null ? `<button class="primary" data-level="${next}">Next level</button>` : ''}
       <button ${o.result === 'won' && next !== null ? '' : 'class="primary"'} data-level="${i}">Retry</button>
@@ -88,6 +86,8 @@ overlay.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.level !== undefined) startLevel(+b.dataset.level);
+  else if (b.dataset.world) { world = b.dataset.world; showMenu(); overlay.querySelector(`[data-world="${world}"]`).focus({ preventScroll: true }); }
+  else if (b.hasAttribute('data-book')) showBook();
   else if (b.hasAttribute('data-menu')) showMenu();
 });
 
@@ -98,8 +98,9 @@ function startLevel(i) {
   barker = createBarker(barks, game.tun); bubble = null;
   effects = []; pips = createPips(game.tun); phase = 0;
   selected = Object.keys(game.tools)[0];
+  store.addTo('played', game.level.id);
   closePrompt();
-  prompts = store.get().includes(game.level.id) ? null : createPrompts(game.level); // only until you have beaten it
+  prompts = beaten().includes(game.level.id) ? null : createPrompts(game.level); // only until you have beaten it
   $('levelName').textContent = `${levelCode(data, i)} · ${game.level.name}`;
   buildToolbar();
   buildPanel();
@@ -130,8 +131,13 @@ function syncToolbar() {
     btn.querySelector('.u').textContent = s.uses <= 0 ? 'none left' : `${s.uses} left${s.cooldown > 0 ? ` · ${s.cooldown.toFixed(1)}s` : ''}`;
     btn.querySelector('.cd').style.transform = `scaleX(${s.cooldownMax ? s.cooldown / s.cooldownMax : 0})`;
   }
-  $('hint').textContent = game.tools[selected]?.def.hint ?? '';
+  $('hint').textContent = (game.tools[selected]?.def.hint ?? '').replaceAll('{bob}', name) + (TOUCH && worldOf(data, game.levelIndex) === worlds[0] ? ' Hold a tool for more.' : '');
 }
+
+// Hover, hold or focus a tool for the full story. Holding on touch also stops the clock: your finger is busy.
+let reading = false;
+attachTips(toolbar, $('tip'), { delay: tunables.tip_delay_ms, hold(on) { reading = on; },
+  html: id => `<dl>${toolEntry(game.tools[id].def, esc(name))}</dl>` });
 
 function deny(id) {
   const btn = toolbar.querySelector(`[data-tool="${id}"]`);
@@ -140,12 +146,11 @@ function deny(id) {
 }
 
 // ---------- tutorial prompts: the game is frozen while one is up ----------
-const BOB = 'Bob';
 function openPrompt(pr) {
   prompt = pr;
   if (pr.do) select(pr.do);
   const box = $('prompt');
-  box.innerHTML = `<p>${pr.text.replaceAll('{bob}', BOB)}</p><div class="row">
+  box.innerHTML = `<p>${pr.text.replaceAll('{bob}', esc(name))}</p><div class="row">
     ${pr.do ? '' : '<button class="primary" data-next>Next</button>'}<button data-skip>Skip tips</button></div>`;
   box.hidden = false;
   const [kind, id] = (pr.show || '').split(':');
@@ -172,11 +177,15 @@ $('prompt').addEventListener('click', e => {
 });
 
 // ---------- Bob's stats panel: reading Bob is the skill ----------
+function movesText() { // the newest few: older ones are in the knowledge book
+  const n = tunables.panel_moves, all = game.moves.map(m => m.label.toLowerCase());
+  return (all.slice(-n).join(' · ') || 'none yet') + (all.length > n ? ` · +${all.length - n} more` : '');
+}
 function buildPanel() {
-  panel.innerHTML = `<div><span class="lbl">BOB</span><span class="state"></span></div>
+  panel.innerHTML = `<div><b class="who">${esc(name)}</b> <span class="state"></span></div>
     <div><span class="lbl">HEALTH</span><span class="hp"></span></div>
-    <div class="mv"><span class="lbl">MOVES</span><span class="moves">${game.moves.map(m => m.label.toLowerCase()).join(' · ') || 'none yet'}</span></div>
-    <div class="warn">BOB IS OVERWHELMED</div>`;
+    <div class="mv"><span class="lbl">MOVES</span><span class="moves">${movesText()}</span></div>
+    <div class="warn">${esc(name).toUpperCase()} IS OVERWHELMED</div>`;
   panel.hidden = false;
 }
 
@@ -226,14 +235,14 @@ $('skip').addEventListener('keyup', () => setSkip(false));
 function syncPrep() {
   const box = $('prep'), on = game?.prep > 0;
   if (box.hidden === on) { box.hidden = !on; $('skip').classList.remove('held'); }
-  if (on) $('prepText').textContent = `Bob clocks in: ${Math.ceil(game.prep)}`;
+  if (on) $('prepText').textContent = `${name} clocks in: ${Math.ceil(game.prep)}`;
 }
 
 function toggleLock() { cam.lock = !cam.lock; syncLock(); }
 function syncLock() {
   const btn = $('lock');
   btn.setAttribute('aria-pressed', cam.lock);
-  btn.textContent = cam.lock ? 'Following Bob' : 'Follow Bob';
+  btn.textContent = cam.lock ? `Following ${name}` : `Follow ${name}`;
 }
 $('lock').addEventListener('click', () => { toggleLock(); $('lock').blur(); });
 
@@ -291,9 +300,9 @@ function frame(now) {
   last = now;
   if (game) {
     input.update(dt);
-    if (!prompt) step(game, dt);
+    if (!prompt && !reading) step(game, dt);
     if (prompts) notePromptEvents(prompts, game.events);
-    const said = !prompt && bark(barker, game, dt, BOB);
+    const said = !prompt && !reading && bark(barker, game, dt, name);
     if (said) bubble = { text: said.text, t: 0 };
     if (bubble && (bubble.t += dt) > tunables.bark_show_s) bubble = null;
     consumeEvents(dt);

@@ -42,6 +42,10 @@
   "panic_flee_chance": 0.5,
   "panic_recover_stamina": 1,
 
+  "open_ahead": 2,
+  "tip_delay_ms": 400,
+  "panel_moves": 5,
+
   "shared_cooldown": 0.5,
   "cooldown_escalation": 0.4,
   "chain_window_s": 2.5,
