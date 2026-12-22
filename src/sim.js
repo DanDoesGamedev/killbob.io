@@ -30,7 +30,9 @@ export function createGame(data, levelIndex, seed = 1, overrides = {}, abilities
     timer: 0, threatId: null, move: null, act: null, panicMode: null, dodgeJumped: false, waited: false, linger: 0, spotted: null, sprinting: false, plan: null, jumpsLeft: 1, held: 0, trail: [],
     handled: new Set(), iframes: 0,
   };
+  const prep = level.prep ?? abilities.some(m => m.id === 'work_life'); // you set up first; he clocks in late
   return {
+    prep: prep ? tun.prep_s : 0, skip: false,
     level, levelIndex, tun, T, map, tools, toolDefs, bob,
     moves: abilities, has: Object.fromEntries(abilities.map(m => [m.id, m])),
     hazards: [], spawn: [], nextId: 1, chain: 0, sinceLastUse: Infinity,
@@ -58,6 +60,7 @@ export function step(g, dt) {
 }
 
 function tick(g, dt) {
+  if (g.prep > 0) return prepare(g, dt);
   g.time += dt;
   g.sinceLastUse += dt;
   for (const id in g.tools) g.tools[id].cooldown = Math.max(0, g.tools[id].cooldown - dt);
@@ -66,10 +69,25 @@ function tick(g, dt) {
   if (!g.outcome) updateCountdown(g, dt);
 }
 
+// Before Bob clocks in: tools come back faster, and nothing you put down does anything until he does.
+// Holding skip (g.skip) runs the clock down quicker.
+function prepare(g, dt) {
+  const t = g.tun;
+  g.prep -= dt * (g.skip ? t.prep_skip_mult : 1);
+  for (const id in g.tools) g.tools[id].cooldown = Math.max(0, g.tools[id].cooldown - dt * t.prep_cooldown_mult);
+  if (g.prep > 0) return;
+  g.prep = 0; g.skip = false; g.sinceLastUse = Infinity;
+  emit(g, 'clock_in');
+}
+// While he is not here yet, the first third of the level (his end) is off limits.
+export const noGoX = g => (g.prep > 0 ? (g.bob.dir > 0 ? [0, g.map.w / 3] : [g.map.w * 2 / 3, g.map.w]) : null);
+
 // Where a tool would land for a tap at (x, y), or null if it can't go there. Doesn't change the game.
 export function previewPlacement(g, toolId, x, y) {
   const s = g.tools[toolId];
   if (!s) return null;
+  const no = noGoX(g);
+  if (no && x >= no[0] && x < no[1]) return null;
   const def = s.def, { rows, cols } = g.map, { w, h } = def.hitbox;
   const base = { tool: def.id, kind: def.kind, effect: def.effect, telegraph_ms: def.telegraph_ms, w, h, age: 0 };
   const c = Math.max(0, Math.min(cols - 1, Math.floor(x / g.T)));

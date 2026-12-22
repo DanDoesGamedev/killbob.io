@@ -1,5 +1,5 @@
 // KiLLBOB: browser shell. Rules live in src/sim.js; content in data/*.json.
-import { createGame, step, useTool, poke, previewPlacement, validateData, overwhelmed } from './src/sim.js';
+import { createGame, step, useTool, poke, noGoX, previewPlacement, validateData, overwhelmed } from './src/sim.js';
 import { unlockedBy, levelCode, levelsOf } from './src/level.js';
 import { showLevelUp } from './src/levelup.js';
 import { createPips } from './src/bob-art.js';
@@ -35,6 +35,7 @@ function hideOverlay() { overlay.hidden = true; overlay.innerHTML = ''; }
 function showMenu() {
   if (prompt) closePrompt();
   game = null;
+  $('prep').hidden = true;
   panel.hidden = true;
   $('lock').hidden = true;
   $('levelName').textContent = '';
@@ -181,7 +182,7 @@ function syncPanel() {
   const b = game.bob;
   const col = P[STATE_COLOUR[b.state]];
   const st = panel.querySelector('.state');
-  st.textContent = b.state === 'Panic' ? (b.panicMode === 'flee' ? 'panic: fleeing' : 'panic: blind') : STATE_TEXT[b.state];
+  st.textContent = game.prep > 0 ? 'on his way' : b.state === 'Panic' ? (b.panicMode === 'flee' ? 'panic: fleeing' : 'panic: blind') : STATE_TEXT[b.state];
   st.style.color = col;
   panel.querySelector('.hp').textContent = '♥'.repeat(Math.max(0, b.health)) + '♡'.repeat(Math.max(0, game.tun.bob_health - b.health));
   panel.classList.toggle('out', b.state !== 'Dead' && b.state !== 'Exit' && overwhelmed(game));
@@ -203,9 +204,27 @@ const input = attachInput(canvas, tunables, {
   pan(dx, dy) { pan(cam, dx, dy); syncLock(); },
   zoom(f, sx, sy) { zoomBy(cam, f, sx, sy); },
   toggleLock,
+  skip(on) { return setSkip(on); },
   tool(n) { const id = Object.keys(game.tools)[n]; if (id) select(id); },
   restart() { startLevel(game.levelIndex); },
 });
+
+// ---------- setup clock ----------
+function setSkip(on) {
+  if (!game || !(game.prep > 0)) return false;
+  game.skip = on;
+  $('skip').classList.toggle('held', on);
+  return true;
+}
+$('skip').addEventListener('pointerdown', e => { e.preventDefault(); $('skip').setPointerCapture(e.pointerId); setSkip(true); });
+for (const ev of ['pointerup', 'pointercancel', 'contextmenu']) $('skip').addEventListener(ev, e => { e.preventDefault(); setSkip(false); });
+$('skip').addEventListener('keydown', e => { if (e.code === 'Enter') setSkip(true); });
+$('skip').addEventListener('keyup', () => setSkip(false));
+function syncPrep() {
+  const box = $('prep'), on = game?.prep > 0;
+  if (box.hidden === on) { box.hidden = !on; $('skip').classList.remove('held'); }
+  if (on) $('prepText').textContent = `Bob clocks in: ${Math.ceil(game.prep)}`;
+}
 
 function toggleLock() { cam.lock = !cam.lock; syncLock(); }
 function syncLock() {
@@ -216,7 +235,7 @@ function syncLock() {
 $('lock').addEventListener('click', () => { toggleLock(); $('lock').blur(); });
 
 // Look a little ahead of him, the way he is heading.
-const lookAt = g => ({ x: g.bob.x + g.bob.w / 2 + g.bob.dir * Math.min(tunables.camera_lead_px, cam.vw / cam.zoom * 0.2), y: g.bob.y - tunables.camera_lift_px });
+const lookAt = g => (g.prep > 0 ? { x: g.map.w / 2, y: g.bob.y - tunables.camera_lift_px } : { x: g.bob.x + g.bob.w / 2 + g.bob.dir * Math.min(tunables.camera_lead_px, cam.vw / cam.zoom * 0.2), y: g.bob.y - tunables.camera_lift_px });
 
 // ---------- layout ----------
 function fit() {
@@ -248,6 +267,7 @@ function consumeEvents(dt) {
     if (ev.type === 'smash') effects.push({ kind: 'ring', x: ev.x, y: ev.y, r: 34, color: P.text, t: 0, life: 0.25 });
     if (ev.type === 'deflect') effects.push({ kind: 'ring', x: ev.x, y: ev.y, color: P.dodge, t: 0, life: 0.3 });
     if (ev.type === 'hold') effects.push({ kind: 'text', text: ev.why === 'bait' ? 'smells bait' : 'watching you', x: b.x + b.w / 2, y: b.y - 32, color: P.think, t: 0, life: 1.2 });
+    if (ev.type === 'clock_in') { cam.lock = true; syncLock(); }
     if (ev.type === 'panic') effects.push({ kind: 'text', text: ev.panicMode === 'flee' ? 'runs away' : 'panics', x: b.x + b.w / 2, y: b.y - 32, color: P.panic, t: 0, life: 0.9 });
   }
   game.events.length = 0;
@@ -277,7 +297,8 @@ function frame(now) {
     phase += Math.abs(game.bob.vx) * dt * tunables.run_cycle_rad_per_px;
     syncToolbar();
     syncPanel();
-    drawGame(ctx, game, { cam, dpr: canvas.width / cam.vw, ghost: ghost(), effects, pips, phase, dt, tunables, spot: prompt && (promptSpot(prompt, game) || { x: 0, y: 0, r: 0 }) });
+    syncPrep();
+    drawGame(ctx, game, { cam, dpr: canvas.width / cam.vw, ghost: ghost(), noGo: noGoX(game), effects, pips, phase, dt, tunables, spot: prompt && (promptSpot(prompt, game) || { x: 0, y: 0, r: 0 }) });
     if (game.outcome && !resultTimer) resultTimer = setTimeout(finish, tunables.result_delay_ms);
   }
   requestAnimationFrame(frame);
