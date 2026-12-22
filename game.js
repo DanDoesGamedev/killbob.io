@@ -1,5 +1,5 @@
 // KiLLBOB: browser shell. Rules live in src/sim.js; content in data/*.json.
-import { createGame, step, useTool, previewPlacement, validateData, overwhelmed } from './src/sim.js';
+import { createGame, step, useTool, poke, previewPlacement, validateData, overwhelmed } from './src/sim.js';
 import { unlockedBy, levelCode, levelsOf } from './src/level.js';
 import { showLevelUp } from './src/levelup.js';
 import { createPips } from './src/bob-art.js';
@@ -193,7 +193,9 @@ const input = attachInput(canvas, tunables, {
   place(sx, sy, from) {
     if (game.outcome) return;
     if (prompt) return answerPrompt(sx, sy);
-    const p = toWorld(cam, sx, sy), res = useTool(game, selected, p.x, p.y);
+    const p = toWorld(cam, sx, sy);
+    if (poke(game, p.x, p.y)) return;
+    const res = useTool(game, selected, p.x, p.y);
     if (from === 'touch') hover = null;
     if (!res.ok) deny(selected);
   },

@@ -41,6 +41,31 @@ export const HAZARD_ART = {
 
 // The trapdoor is drawn for the player even when Bob can't see it.
 Object.assign(HAZARD_ART, {
+  sheep(ctx, h, a, g, bg, P) {
+    const x = h.x + h.w / 2, y = h.y + h.h, st = Math.sin(g.time * 14) * 2;
+    if (h.age * 1000 < h.telegraph_ms) ctx.globalAlpha = a * 0.5;
+    const hot = h.fuse < g.tun.sheep_lit_s, flash = hot && Math.floor(g.time * (h.fuse < 1.5 ? 14 : 6)) % 2;
+    ctx.fillStyle = P.muted;
+    for (const i of [-7, -3, 4, 8]) ctx.fillRect(x + i - 1, y - 6, 2.4, 6 + (h.onGround ? (i % 2 ? st : -st) * 0.4 : 0));
+    ctx.fillStyle = flash ? P.panic : ctx.strokeStyle;
+    for (const [dx, dy, r] of [[-7, -10, 6], [0, -13, 7], [7, -10, 6], [0, -8, 7]]) { ctx.beginPath(); ctx.arc(x + dx, y + dy, r, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = P.tile; ctx.beginPath(); ctx.ellipse(x + h.dir * 13, y - 13, 5, 4, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = P.text; ctx.fillRect(x + h.dir * 14 - 1, y - 15, 2, 2);
+    if (hot) { ctx.fillStyle = P.think; ctx.font = 'bold 14px ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.fillText(Math.ceil(h.fuse), x, y - 26); }
+  },
+  banana(ctx, h, a, g) {
+    const R = g.tun.banana_spread_px, cx = g.bob.x + g.bob.w / 2, y = g.bob.y + g.bob.h;
+    ctx.globalAlpha = a * 0.5; ctx.setLineDash([4, 6]); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx - R, y - 2); ctx.lineTo(cx + R, y - 2); ctx.stroke(); ctx.setLineDash([]);
+  },
+  bananabomb(ctx, h, a) {
+    const cx = h.x + h.w / 2;
+    ctx.globalAlpha = a * 0.55;
+    ctx.beginPath(); ctx.ellipse(cx, h.groundY - 2, 12, 3, 0, 0, TAU); ctx.fill();
+    if (h.phase === 'telegraph') return;
+    ctx.globalAlpha = a; ctx.translate(cx, h.y + 6); ctx.rotate(h.spin); ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(0, -5, 9, 0.5, 2.6); ctx.stroke();
+  },
   goomba(ctx, h, a, g, bg) {
     const x = h.x + h.w / 2, y = h.y + h.h, up = h.age * 1000 < h.telegraph_ms, st = up ? 0 : Math.sin(g.time * 11) * 2;
     if (up) ctx.globalAlpha = a * 0.5;

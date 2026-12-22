@@ -120,5 +120,31 @@
     "effect": "kill_on_hit",
     "color": "#e879f9",
     "hint": "Tap the floor. Sweeps side to side, stops to shoot when Bob is close."
+  },
+  {
+    "id": "sheep",
+    "name": "Sheep bomb",
+    "kind": "sheep",
+    "cooldown": 2.4,
+    "telegraph_ms": 400,
+    "hitbox": { "w": 24, "h": 18 },
+    "blast_px": 66,
+    "crater_px": 60,
+    "effect": "kill_on_hit",
+    "color": "#f1f5f9",
+    "hint": "Tap left or right of Bob. It trots in from that side. Tap the sheep to light a 5 s fuse."
+  },
+  {
+    "id": "banana",
+    "name": "Banana rain",
+    "kind": "banana",
+    "cooldown": 2.6,
+    "telegraph_ms": 300,
+    "hitbox": { "w": 12, "h": 12 },
+    "blast_px": 20,
+    "crater_px": 24,
+    "effect": "kill_on_hit",
+    "color": "#fde047",
+    "hint": "Tap anywhere. 3 to 5 exploding bananas fall around Bob."
   }
 ]
