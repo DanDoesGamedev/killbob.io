@@ -149,6 +149,11 @@
   "rope_min_px": 40,
   "rope_hop_px_s": 280,
 
+  "bait_px": 44,
+  "cursor_px": 220,
+  "hold_max_s": 2.5,
+  "fall_iframes_s": 1.2,
+
   "stage_max_w_px": 1100,
   "stage_max_aspect": 1.15,
   "camera_view_h_px": 400,

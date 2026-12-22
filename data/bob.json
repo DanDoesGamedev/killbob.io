@@ -75,6 +75,31 @@
       "id": "rope_swing", "label": "Rope swing", "unlock_group": "5f",
       "about": "swings from hooks over gaps, and catches himself when he falls",
       "stamina_cost": 2, "trigger": []
+    },
+    {
+      "id": "hp_1", "label": "+1 HP", "unlock_group": "3c",
+      "about": "takes a hit and carries on; a fall costs one too",
+      "stamina_cost": 0, "add": { "bob_health": 1 }
+    },
+    {
+      "id": "big_brain", "label": "Big Brain", "unlock_group": "4c",
+      "about": "spots trapdoors and bait at his landing, and goes another way",
+      "stamina_cost": 0
+    },
+    {
+      "id": "leg_day", "label": "Leg Day", "unlock_group": "5c",
+      "about": "runs 15% faster, all the time",
+      "stamina_cost": 0, "mul": { "bob_speed": 1.15 }
+    },
+    {
+      "id": "see_the_code", "label": "See The Code", "unlock_group": "6a",
+      "about": "watches your cursor and cooldowns, and jumps when you can't answer",
+      "stamina_cost": 0
+    },
+    {
+      "id": "hp_2", "label": "+1 HP", "unlock_group": "6b",
+      "about": "one more hit; it still never grows back",
+      "stamina_cost": 0, "add": { "bob_health": 1 }
     }
   ]
 }

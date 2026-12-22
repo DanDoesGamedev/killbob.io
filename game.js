@@ -183,7 +183,7 @@ function syncPanel() {
   const st = panel.querySelector('.state');
   st.textContent = b.state === 'Panic' ? (b.panicMode === 'flee' ? 'panic: fleeing' : 'panic: blind') : STATE_TEXT[b.state];
   st.style.color = col;
-  panel.querySelector('.hp').textContent = '♥'.repeat(Math.max(0, b.health)) || '—';
+  panel.querySelector('.hp').textContent = '♥'.repeat(Math.max(0, b.health)) + '♡'.repeat(Math.max(0, game.tun.bob_health - b.health));
   panel.classList.toggle('out', b.state !== 'Dead' && b.state !== 'Exit' && overwhelmed(game));
 }
 
@@ -199,7 +199,7 @@ const input = attachInput(canvas, tunables, {
     if (from === 'touch') hover = null;
     if (!res.ok) deny(selected);
   },
-  hover(sx, sy) { hover = sx === null ? null : { x: sx, y: sy }; },
+  hover(sx, sy) { hover = sx === null ? null : { x: sx, y: sy }; if (hover && game) game.cursor = toWorld(cam, sx, sy); },
   pan(dx, dy) { pan(cam, dx, dy); syncLock(); },
   zoom(f, sx, sy) { zoomBy(cam, f, sx, sy); },
   toggleLock,
@@ -247,6 +247,7 @@ function consumeEvents(dt) {
     if (ev.type === 'squash') for (let i = 0; i < 8; i++) effects.push({ kind: 'bit', x: ev.x, y: ev.y, vx: (Math.random() - 0.5) * 220, vy: -Math.random() * 200, color: game.toolDefs[ev.tool].color, t: 0, life: 0.6 });
     if (ev.type === 'smash') effects.push({ kind: 'ring', x: ev.x, y: ev.y, r: 34, color: P.text, t: 0, life: 0.25 });
     if (ev.type === 'deflect') effects.push({ kind: 'ring', x: ev.x, y: ev.y, color: P.dodge, t: 0, life: 0.3 });
+    if (ev.type === 'hold') effects.push({ kind: 'text', text: ev.why === 'bait' ? 'smells bait' : 'watching you', x: b.x + b.w / 2, y: b.y - 32, color: P.think, t: 0, life: 1.2 });
     if (ev.type === 'panic') effects.push({ kind: 'text', text: ev.panicMode === 'flee' ? 'runs away' : 'panics', x: b.x + b.w / 2, y: b.y - 32, color: P.panic, t: 0, life: 0.9 });
   }
   game.events.length = 0;
