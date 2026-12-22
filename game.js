@@ -5,6 +5,7 @@ import { showLevelUp } from './src/levelup.js';
 import { createPips } from './src/bob-art.js';
 import { drawGame, STATE_COLOUR } from './src/draw.js';
 import { createCamera, resizeCamera, updateCamera, snapTo, pan, zoomBy, toWorld } from './src/camera.js';
+import { createPrompts, notePromptEvents, duePrompt, advancePrompt, promptSpot } from './src/prompts.js';
 import { attachInput } from './src/input.js';
 
 const load = f => fetch(`data/${f}`).then(r => { if (!r.ok) throw new Error(`data/${f}: ${r.status}`); return r.json(); });
@@ -18,6 +19,7 @@ const $ = id => document.getElementById(id);
 const canvas = $('game'), ctx = canvas.getContext('2d'), overlay = $('overlay'), toolbar = $('toolbar'), panel = $('panel');
 
 let game = null, cam = null, selected = null, hover = null, resultTimer = null, last = performance.now();
+let prompts = null, prompt = null; // tutorial prompts for this level; the one on screen now
 let effects = [], pips = null, phase = 0;
 
 // ---------- progress (per browser, optional) ----------
@@ -31,6 +33,7 @@ function showOverlay(html) { overlay.innerHTML = html; overlay.hidden = false; o
 function hideOverlay() { overlay.hidden = true; overlay.innerHTML = ''; }
 
 function showMenu() {
+  if (prompt) closePrompt();
   game = null;
   panel.hidden = true;
   $('lock').hidden = true;
@@ -91,6 +94,8 @@ function startLevel(i) {
   game = createGame(data, i, (Math.random() * 2 ** 32) >>> 0);
   effects = []; pips = createPips(game.tun); phase = 0;
   selected = Object.keys(game.tools)[0];
+  closePrompt();
+  prompts = store.get().includes(game.level.id) ? null : createPrompts(game.level); // only until you have beaten it
   $('levelName').textContent = `${levelCode(data, i)} · ${game.level.name}`;
   buildToolbar();
   buildPanel();
@@ -110,7 +115,7 @@ function buildToolbar() {
 }
 toolbar.addEventListener('click', e => { const b = e.target.closest('.tool'); if (b) select(b.dataset.tool); });
 
-function select(id) { if (game?.tools[id]) { selected = id; syncToolbar(); } }
+function select(id) { if (prompt && !prompt.do) nextPrompt(); if (game?.tools[id]) { selected = id; syncToolbar(); } }
 
 function syncToolbar() {
   if (!game) return;
@@ -129,6 +134,38 @@ function deny(id) {
   if (!btn) return;
   btn.classList.remove('denied'); void btn.offsetWidth; btn.classList.add('denied');
 }
+
+// ---------- tutorial prompts: the game is frozen while one is up ----------
+const BOB = 'Bob';
+function openPrompt(pr) {
+  prompt = pr;
+  if (pr.do) select(pr.do);
+  const box = $('prompt');
+  box.innerHTML = `<p>${pr.text.replaceAll('{bob}', BOB)}</p><div class="row">
+    ${pr.do ? '' : '<button class="primary" data-next>Next</button>'}<button data-skip>Skip tips</button></div>`;
+  box.hidden = false;
+  const [kind, id] = (pr.show || '').split(':');
+  if (kind === 'tool') toolbar.querySelector(`[data-tool="${id}"]`)?.classList.add('lit');
+  const spot = promptSpot(pr, game);
+  if (spot) { cam.lock = true; }
+}
+function closePrompt() {
+  prompt = null;
+  $('prompt').hidden = true;
+  toolbar.querySelector('.lit')?.classList.remove('lit');
+}
+function nextPrompt() { closePrompt(); advancePrompt(prompts); }
+// A tap on the level while a prompt is up: carry on, or do what it asked (taps near the light count as on it).
+function answerPrompt(sx, sy) {
+  if (!prompt.do) return nextPrompt();
+  const spot = promptSpot(prompt, game), p = toWorld(cam, sx, sy);
+  if (Math.hypot(p.x - spot.x, p.y - spot.y) > spot.r + tunables.prompt_forgive_px) return deny(prompt.do);
+  if (useTool(game, prompt.do, spot.x, spot.y).ok) nextPrompt();
+}
+$('prompt').addEventListener('click', e => {
+  if (e.target.closest('[data-next]')) nextPrompt();
+  if (e.target.closest('[data-skip]')) { closePrompt(); prompts = null; }
+});
 
 // ---------- Bob's stats panel: reading Bob is the skill ----------
 function buildPanel() {
@@ -155,6 +192,7 @@ const input = attachInput(canvas, tunables, {
   active: () => !!game && overlay.hidden,
   place(sx, sy, from) {
     if (game.outcome) return;
+    if (prompt) return answerPrompt(sx, sy);
     const p = toWorld(cam, sx, sy), res = useTool(game, selected, p.x, p.y);
     if (from === 'touch') hover = null;
     if (!res.ok) deny(selected);
@@ -221,13 +259,16 @@ function frame(now) {
   last = now;
   if (game) {
     input.update(dt);
-    step(game, dt);
+    if (!prompt) step(game, dt);
+    if (prompts) notePromptEvents(prompts, game.events);
     consumeEvents(dt);
+    const due = !prompt && prompts && duePrompt(prompts, game);
+    if (due) openPrompt(due);
     updateCamera(cam, lookAt(game), dt);
     phase += Math.abs(game.bob.vx) * dt * tunables.run_cycle_rad_per_px;
     syncToolbar();
     syncPanel();
-    drawGame(ctx, game, { cam, dpr: canvas.width / cam.vw, ghost: ghost(), effects, pips, phase, dt, tunables });
+    drawGame(ctx, game, { cam, dpr: canvas.width / cam.vw, ghost: ghost(), effects, pips, phase, dt, tunables, spot: prompt && (promptSpot(prompt, game) || { x: 0, y: 0, r: 0 }) });
     if (game.outcome && !resultTimer) resultTimer = setTimeout(finish, tunables.result_delay_ms);
   }
   requestAnimationFrame(frame);

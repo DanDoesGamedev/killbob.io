@@ -80,5 +80,9 @@ export function validateLevel(lv, toolIds, chars = new Set(Object.keys(TILES))) 
   if ((all.match(/S/g) || []).length !== 1) errors.push(`level ${lv.id}: needs exactly one S`);
   if ((all.match(/E/g) || []).length !== 1) errors.push(`level ${lv.id}: needs exactly one E`);
   for (const id of Object.keys(lv.tools)) if (!toolIds.has(id)) errors.push(`level ${lv.id}: unknown tool "${id}"`);
+  for (const p of lv.prompts || []) {
+    if (!p.text) errors.push(`level ${lv.id}: a prompt has no text`);
+    if (p.do && !(p.do in lv.tools)) errors.push(`level ${lv.id}: prompt asks for "${p.do}", which the level doesn't offer`);
+  }
   return errors;
 }
