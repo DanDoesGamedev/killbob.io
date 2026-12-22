@@ -36,13 +36,15 @@ function hang(g, a) {
 function swing(g, a, dt) {
   const t = g.tun;
   a.spin -= (t.rope_gravity / a.len) * Math.sin(a.angle) * dt;
+  const most = t.rope_max_px_s / a.len;
+  a.spin = Math.max(-most, Math.min(most, a.spin));
   a.angle += a.spin * dt;
   a.len = Math.max(t.rope_min_px, Math.min(a.len - t.rope_reel_px_s * dt, a.low / Math.max(Math.cos(a.angle), 0.2))); // and he climbs a little
   return { x: a.x + Math.sin(a.angle) * a.len - g.bob.w / 2, y: a.y + Math.cos(a.angle) * a.len - HAND };
 }
 
 // If he let go here at (vx, vy), would he come down on something?
-function lands(g, box, vx, vy) {
+export function lands(g, box, vx, vy) {
   const p = { x: box.x, y: box.y, w: g.bob.w, h: g.bob.h }, step = DT;
   for (let t = 0; t < 1.4; t += step) {
     p.x += vx * step;
@@ -53,7 +55,7 @@ function lands(g, box, vx, vy) {
   }
   return false;
 }
-const letGo = (g, vx, vy) => [g.bob.dir * Math.max(Math.abs(vx), runSpeed(g)), Math.min(vy, -g.tun.rope_hop_px_s)];
+const letGo = (g, vx, vy) => [g.bob.dir * Math.min(Math.max(Math.abs(vx), runSpeed(g)), g.tun.rope_max_px_s), Math.min(vy, -g.tun.rope_hop_px_s)];
 
 // Plays the swing out in his head: is there a moment to let go that puts him on the far side?
 export function canSwing(g, point) {

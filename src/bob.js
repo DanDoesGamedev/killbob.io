@@ -283,7 +283,9 @@ function dodge(g, dt) {
   if (vx !== null) { b.waited = vx === 0 && b.onGround; return vx; }
   // After waiting for something to land he stands a beat longer to be sure.
   if (!th && b.waited && b.onGround && (b.linger += dt) < g.tun.wait_linger_s) return 0;
-  if (th && (b.timer <= 0 || !KINDS[th.kind].recurring)) b.handled.add(th.id); // out of patience = goes anyway
+  if (th && !KINDS[th.kind].recurring) b.handled.add(th.id);
+  // Ran out of patience: think again (he may have his breath back by now), and the second time just go.
+  else if (th && b.timer <= 0) { if (th.stalled) b.handled.add(th.id); th.stalled = true; }
   b.sprinting = false;
   setState(g, 'Run');
   return run;
@@ -292,7 +294,8 @@ function dodge(g, dt) {
 // Is there trouble (or a wall) close on the side he would back into?
 function hemmedIn(g, th) {
   const b = g.bob, away = Math.sign(cx(b) - cx(th)) || -b.dir, reach = g.tun.back_off_s * g.tun.bob_speed;
-  if (solidAt(g, Math.floor((cx(b) + away * g.T) / g.T), Math.floor((b.y + b.h - 2) / g.T))) return true;
+  const row = Math.floor((b.y + b.h - 2) / g.T);
+  for (let d = g.T; d <= reach + g.T; d += g.T) if (solidAt(g, Math.floor((cx(b) + away * d) / g.T), row)) return true;
   return g.hazards.some(h => {
     if (h === th || h.gone || h.kind === 'girder' || h.kind === 'turret') return false;
     const d = (cx(h) - cx(b)) * away;
@@ -321,7 +324,7 @@ export const ACTIONS = {
     fits: (g, m, th) => !th.backed && !hemmedIn(g, th),
     update(g, m, th) {
       const b = g.bob, away = Math.sign(cx(b) - cx(th)) || -b.dir;
-      if (b.timer < g.tun.dodge_timeout_s - g.tun.back_off_s) { th.backed = 1; return null; }
+      if (b.timer < g.tun.dodge_timeout_s - g.tun.back_off_s) { th.backed = 1; b.spotted = { id: th.id, t: 1 }; return null; } // he knows it is still there
       return away * g.tun.bob_speed;
     },
   },

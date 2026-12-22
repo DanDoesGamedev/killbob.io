@@ -2,7 +2,7 @@
 //   masher   taps random tools near Bob as fast as they come up
 //   planner  every `every` seconds imagines a few placements, plays each one forward, and takes the best.
 //            `noise` = how far off its taps land (px); `every` = how often it gets to decide (s).
-import { createGame, cloneGame, step, useTool } from '../src/sim.js';
+import { createGame, cloneGame, step, useTool, noGoX } from '../src/sim.js';
 import { data, DT } from './helpers.mjs';
 
 export const SKILL = {
@@ -21,11 +21,20 @@ const usable = (g, only) => Object.values(g.tools).filter(s => s.uses > 0 && s.c
 export function masher(rand, { every = 0.45, only } = {}) {
   let next = 0.5;
   return g => {
+    if (g.prep > 0) return setUp(g, rand, only);
     if (g.time < next) return;
     next = g.time + every;
     const ids = usable(g, only);
     if (ids.length) useTool(g, ids[Math.floor(rand() * ids.length)], bobX(g) + (rand() - 0.5) * 400, g.bob.y - rand() * 60);
   };
+}
+
+// Before Bob clocks in: put a few things that sit and wait on the floor beyond his end, then skip the rest of the clock.
+const WAITS = ['pit', 'plate', 'vent', 'trap', 'turret', 'goblin', 'goomba', 'axe'];
+function setUp(g, rand, only) {
+  const no = noGoX(g), from = no[0] > 0 ? 0 : no[1], ids = usable(g, only).filter(id => WAITS.includes(id) && g.tools[id].uses > 1);
+  if (!ids.length || g.hazards.length > 3) { g.skip = true; return; }
+  useTool(g, ids[Math.floor(rand() * ids.length)], from + rand() * g.map.w * 0.62, g.bob.y);
 }
 
 const AHEAD = [70, 100, 45, 130, 20, 165, -30, 200, 0, 240];
@@ -42,7 +51,8 @@ function imagine(g, id, x, y, horizon) {
 export function planner(rand, { every, noise, horizon, tries, only }) {
   let next = 0.3;
   return g => {
-    if (g.time < next || g.phase === 'gone') return;
+    if (g.prep > 0) return setUp(g, rand, only);
+    if (g.time < next) return;
     next = g.time + every;
     const ids = usable(g, only);
     if (!ids.length) return;

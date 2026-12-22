@@ -2,7 +2,7 @@
 // ACTS run instead of the state machine while b.act is set: update() steers him and returns false when it is over.
 import { solidAt, overlapsSolid, overlap, cx, emit } from './world.js';
 import { KINDS } from './hazards.js';
-import { ROPE_ACT, grapplePoint } from './rope.js';
+import { ROPE_ACT, grapplePoint, lands } from './rope.js';
 import { COMBAT_ACTS, COMBAT_ACTIONS, incoming } from './combat.js';
 import { pay, canAfford, drain, jump, runSpeed } from './bob.js';
 
@@ -74,7 +74,7 @@ export const ACTS = {
     update(g, a) {
       const b = g.bob;
       if (a.t > 6 || (b.onGround && a.t > 0.1)) return false;
-      if (b.y + b.h < a.top && a.side === a.over) { b.vx = a.over * runSpeed(g); b.dir = a.over; return false; } // clear of the top
+      if (b.y + b.h < a.top && a.side === a.over) { b.vx = a.over * g.tun.wall_kick_px_s; b.dir = a.over; return false; } // clear of the top
       b.vx = a.side * g.tun.wall_kick_px_s;
       const reach = Math.floor((a.side > 0 ? b.x + b.w + 1 : b.x - 1) / g.T);
       const touching = solidAt(g, reach, Math.floor((b.y + b.h / 2) / g.T)) || solidAt(g, reach, Math.floor((b.y + b.h - 2) / g.T));
@@ -161,7 +161,7 @@ export function reflexes(g) {
 // Falling into nothing: throw a rope if there is something to hang it on, or kick back up off a wall.
 export function catchFall(g) {
   const b = g.bob, k = g.has.wall_kick, rope = g.has.rope_swing, T = g.T;
-  if ((!k && !rope) || b.act || b.onGround || b.vy < 60) return;
+  if ((!k && !rope) || b.act || b.onGround || b.vy < 60 || b.plan === 'double' || lands(g, b, b.vx, b.vy)) return;
   const row = Math.floor((b.y + b.h / 2) / T);
   for (let r = row + 1; r < g.map.rows; r++) if (solidAt(g, Math.floor(cx(b) / T), r)) return; // there's a floor down there
   const point = rope && canAfford(g, rope) && grapplePoint(g, b.dir);

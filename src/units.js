@@ -47,7 +47,8 @@ export const UNIT_KINDS = {
     unit: 'small', recurring: true,
     place: (g, def, base, c, r, x) => { const h = onFloor(g, base, c, r, x); return h && { ...h, dir: h.x > g.bob.x ? -1 : 1, backed: 0 }; },
     update(g, h, dt) {
-      if (!ready(h)) return;
+      if (!ready(h) || (!h.up && overlap(g.bob, h))) return; // it won't climb out right under him
+      h.up = true;
       h.vx = h.dir * g.tun.goomba_speed;
       walk(g, h, dt);
       if (!g.outcome && overlap(g.bob, h)) {

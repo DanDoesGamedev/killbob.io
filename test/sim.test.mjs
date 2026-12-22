@@ -14,7 +14,7 @@ test('data is valid', () => {
 test('every level: with no tools used, Bob reaches the exit alive', () => {
   data.levels.forEach((lv, i) => {
     if (!abilitiesAt(data, i).some(m => m.id === 'jump')) return; // before he can jump he just paces
-    const g = run(createGame(data, i), 30);
+    const g = run(createGame(data, i), 75);
     assert.deepEqual(g.outcome, { result: 'lost', reason: 'escaped' }, lv.id);
   });
 });

@@ -93,7 +93,7 @@
     "name": "Goomba",
     "kind": "goomba",
     "cooldown": 1.4,
-    "telegraph_ms": 500,
+    "telegraph_ms": 700,
     "hitbox": { "w": 20, "h": 18 },
     "effect": "kill_on_hit",
     "color": "#d97706",
