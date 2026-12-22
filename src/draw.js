@@ -44,6 +44,7 @@ export function drawGame(ctx, g, view) {
   drawEffects(ctx, view.effects);
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (view.bubble) drawBubble(ctx, cam, g.bob, view.bubble, P, tun);
   if (view.spot) drawSpotlight(ctx, cam, view.spot, P, tun);
   else if (!(g.prep > 0)) drawMarker(ctx, g, cam, P, bg);
 }
@@ -113,6 +114,28 @@ function drawBob(ctx, g, view, P, bg) {
   const glyph = { Think: '?', Panic: b.panicMode === 'flee' ? '!!' : '!' }[b.state];
   if (g.countdown !== null && !g.outcome) label(ctx, String(Math.max(1, Math.ceil(g.countdown))), b.x + b.w / 2, b.y - tun.pip_arc_px - 4, P.exit, 26);
   else if (glyph) label(ctx, glyph, b.x + b.w / 2, b.y - tun.pip_arc_px - 3, col, 14);
+  ctx.restore();
+}
+
+// What he is saying: a box over his head, kept inside the view.
+function drawBubble(ctx, cam, b, bubble, P, tun) {
+  const px = 13, pad = 8, at = toScreen(cam, b.x + b.w / 2, b.y - tun.pip_arc_px - 16);
+  ctx.font = `${px}px ${FONT}`;
+  const most = Math.min(230, cam.vw - 24), lines = [];
+  for (const w of bubble.text.split(' ')) {
+    const tail = lines.length ? `${lines[lines.length - 1]} ${w}` : w;
+    if (lines.length && ctx.measureText(tail).width <= most) lines[lines.length - 1] = tail; else lines.push(w);
+  }
+  const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + pad * 2, h = lines.length * (px + 4) + pad * 2 - 4;
+  const x = Math.max(6, Math.min(cam.vw - w - 6, at.x - w * 0.35)), y = Math.max(6, Math.min(cam.vh - h - 6, at.y - h - 8));
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, bubble.t / 0.1, (tun.bark_show_s - bubble.t) / 0.25);
+  ctx.fillStyle = P.text;
+  ctx.fillRect(x, y, w, h);
+  const tx = Math.max(x + 8, Math.min(x + w - 20, at.x - 4));
+  if (at.y > y + h) { ctx.beginPath(); ctx.moveTo(tx, y + h); ctx.lineTo(tx + 12, y + h); ctx.lineTo(Math.max(x, Math.min(x + w, at.x)), y + h + 9); ctx.fill(); }
+  ctx.fillStyle = tun.background; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  lines.forEach((l, i) => ctx.fillText(l, x + pad, y + pad + i * (px + 4)));
   ctx.restore();
 }
 
