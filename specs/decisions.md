@@ -72,3 +72,4 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-22 | Barks have their own randomness and never touch the rules | Same seed, same Bob, whether he talks or not (tested) |  |
 | 2026-12-22 | Axe hangs shorter (90 px) and swings slower (3.6 s) so a patient Bob can also run past it; vents and axes are judged with a 0.05 s margin | Without Slide an axe was a certain kill, and vents killed him by rounding error |  |
 | 2026-12-22 | A goomba won't climb out while Bob is standing on it; a cornered Bob jumps at once instead of backing into the wall | Dropping one at his feet was a free kill |  |
+| 2026-12-22 | Worlds 2 to 6 are generated as stairs, valleys, ledges and tunnels on the same tile rules as World 1; tool counts are set so tapping at random usually loses and planning wins | #25 to #29. Measured with npm run balance, not guessed |  |
