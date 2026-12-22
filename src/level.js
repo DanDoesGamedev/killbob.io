@@ -1,9 +1,9 @@
 // Levels, worlds and ability progression. Pure data in, data out.
 
 export const TILES = {
-  '.': 'air', '#': 'solid', '%': 'breakable: explosions make holes in it, Bob can dig it', S: 'spawn (exactly one)', E: 'exit (exactly one)',
+  '.': 'air', '#': 'solid', '%': 'breakable: explosions make holes in it, Bob can dig it', '=': 'low barrier: solid top half, open below. He slides under it, or jumps over', S: 'spawn (exactly one)', E: 'exit (exactly one)',
 };
-const SOLID = { '#': 1, '%': 1, g: 1 }; // g = a girder the player put up (never in level data)
+const SOLID = { '#': 1, '%': 1, '=': 1, g: 1 }; // g = a girder the player put up (never in level data)
 export const isBreakable = ch => ch === '%' || ch === 'g';
 export const isSolid = ch => !!SOLID[ch];
 
@@ -27,7 +27,8 @@ const lastLevelOf = (data, group) => data.levels.reduce((last, lv, i) => (lv.gro
 
 // Every ability he has when level `i` starts: the ones whose group was finished before it.
 export function abilitiesAt(data, i) {
-  return data.bob.moves.filter(m => !m.unlock_group || lastLevelOf(data, m.unlock_group) < i);
+  const done = group => { const last = lastLevelOf(data, group); return last >= 0 && last < i; };
+  return data.bob.moves.filter(m => !m.unlock_group || done(m.unlock_group));
 }
 
 // What he gains by surviving to the end of level `i` (empty unless it closes a group).
@@ -71,7 +72,6 @@ export function validateData(data, { kinds, actions, effects }) {
     errors.push(...validateLevel(lv, toolIds, chars));
     if (!groups.has(lv.group)) errors.push(`level ${lv.id}: unknown group "${lv.group}"`);
   }
-  for (const g of groups) if (!data.levels.some(lv => lv.group === g)) errors.push(`group ${g}: has no levels`);
   return errors;
 }
 

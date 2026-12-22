@@ -2,8 +2,9 @@
 // ACTIONS has one entry per `action` in bob.json:
 //   fits(g, move, threat)        -> can this move answer that threat right now? (optional)
 //   update(g, move, threat, dt)  -> vx while dodging, or null when finished
-import { solidAt, moveBox, overlap, cx, emit, kill, rnd, EPS, hazardById } from './world.js';
+import { solidAt, tileAt, moveBox, overlap, cx, emit, kill, rnd, EPS, hazardById } from './world.js';
 import { KINDS } from './hazards.js';
+import { ACTS, MOVE_ACTIONS, startAct, reflexes, catchFall, headroom } from './moves.js';
 
 // ---------- stamina: costs live only in bob.json ----------
 
@@ -53,15 +54,28 @@ function turn(g) {
   emit(g, 'turn');
 }
 
+export const runSpeed = g => g.tun.bob_speed * (g.bob.sprinting ? g.tun.sprint_mult : 1);
+
 export function updateBob(g, dt) {
   const b = g.bob, t = g.tun;
-  b.stamina = Math.min(t.bob_stamina_max, b.stamina + t.stamina_regen * dt);
+  if (!b.sprinting) b.stamina = Math.min(t.bob_stamina_max, b.stamina + t.stamina_regen * dt);
   if (b.iframes > 0) b.iframes -= dt;
+
+  reflexes(g);
+  catchFall(g);
+  if (b.act) { // a move has him: it steers until it is done
+    const act = b.act, { update, floats } = ACTS[act.kind];
+    act.t += dt;
+    const going = update(g, act, dt);
+    if (!going) b.act = null;
+    if (b.vx) b.facing = Math.sign(b.vx);
+    return physics(g, dt, going && floats);
+  }
 
   let vx = 0;
   switch (b.state) {
     case 'Run': {
-      vx = b.dir * t.bob_speed;
+      vx = b.dir * runSpeed(g);
       const threat = scanThreat(g);
       // Anything he already spotted while dodging needs that much less thinking about.
       const seen = threat && b.spotted?.id === threat.id ? b.spotted.t : 0;
@@ -71,7 +85,7 @@ export function updateBob(g, dt) {
     }
     case 'Think':
       // Thinking is reaction time: he keeps running until he acts.
-      vx = b.dir * t.bob_speed;
+      vx = b.dir * runSpeed(g);
       b.timer -= dt;
       if (b.timer <= 0) decide(g);
       break;
@@ -79,30 +93,28 @@ export function updateBob(g, dt) {
       vx = dodge(g, dt);
       break;
     case 'Panic':
-      vx = (b.panicMode === 'flee' ? -b.dir : b.dir) * t.bob_speed;
+      vx = (b.panicMode === 'flee' ? -b.dir : b.dir) * runSpeed(g);
       if (b.stamina >= t.panic_recover_stamina && !overwhelmed(g)) setState(g, 'Run');
       break;
   }
+  if (b.act) return physics(g, dt); // the dodge just started a move
 
   if (!b.onGround && b.vy !== 0) vx = b.vx; // in the air he is committed to his jump
+  else if (b.sprinting && b.move?.action !== 'outrun') b.sprinting = false; // that sprint was for one jump
 
-  // The AI does the platforming: steps and pits cost no stamina. What he can't cross, he turns back from.
-  if (b.onGround && vx) {
-    const way = terrain(g, Math.sign(vx));
-    if (way === 'jump') jump(g);
-    else if (way === 'blocked') {
-      if (b.state === 'Run' || b.state === 'Think') { turn(g); vx = -vx; } else vx = 0;
-    }
-  }
+  // The AI does the platforming: steps and short gaps cost no stamina. What he can't cross, he turns back from.
+  if (b.onGround && vx) vx = takeWay(g, wayAhead(g, Math.sign(vx)), vx);
   if (vx) b.facing = Math.sign(vx);
   b.vx = vx;
+  physics(g, dt);
+}
 
-  b.vy = Math.min(b.vy + t.gravity * dt, t.max_fall_speed);
-  const hit = moveBox(g, b, b.vx * dt, b.vy * dt);
+function physics(g, dt, floats = false) {
+  const b = g.bob, T = g.T, e = g.map.exit;
+  if (!floats) b.vy = Math.min(b.vy + g.tun.gravity * dt, g.tun.max_fall_speed);
+  const res = moveBox(g, b, b.vx * dt, b.vy * dt);
   b.onGround = false;
-  if (hit.y) { if (b.vy > 0) b.onGround = true; b.vy = 0; }
-
-  const T = g.T, e = g.map.exit;
+  if (res.y) { if (b.vy > 0) b.onGround = true; b.vy = 0; }
   if (b.y > g.map.h) kill(g, 'fell');
   else if (overlap(b, { x: e.c * T, y: e.r * T, w: T, h: T })) {
     b.state = 'Exit';
@@ -113,49 +125,89 @@ export function updateBob(g, dt) {
 
 // ---------- platforming ----------
 
-// What the ground in front of him asks for: 'walk', 'jump' (free) or 'blocked' (turn round, like a lemming).
-function terrain(g, dir) {
-  const b = g.bob, T = g.T, look = g.tun.auto_jump_lookahead_px, canJump = !!g.has.jump;
+const WALK = { go: 'walk' }, TURN = { go: 'turn' };
+
+// What the ground in front of him asks for, given what he can do and afford right now:
+//   { go: 'walk' | 'turn' | 'jump' | 'slide' | 'wall_run' | 'wall_kick', use: [ability ids to pay for], ... }
+export function wayAhead(g, dir) {
+  const b = g.bob, T = g.T, look = g.tun.auto_jump_lookahead_px, has = g.has;
   const c = Math.floor((dir > 0 ? b.x + b.w + look : b.x - look) / T);
   const own = Math.floor(cx(b) / T);
   const feet = Math.floor((b.y + b.h + EPS) / T), body = feet - 1;
-  if (c === own) return 'walk';
+  const can = id => has[id] && canAfford(g, has[id]);
+  if (c === own) return WALK;
 
   if (solidAt(g, c, body)) {
+    if (tileAt(g, c, body) === '=' && can('slide')) return { go: 'slide', use: ['slide'] };
     let up = 1;
-    while (up <= g.tun.jump_tiles_up && solidAt(g, c, body - up)) up++;
-    if (!canJump || up > g.tun.jump_tiles_up) return 'blocked';
-    for (let i = 1; i <= up; i++) if (solidAt(g, own, body - i)) return 'blocked'; // no headroom to get up there
-    return 'jump';
+    while (up < 24 && solidAt(g, c, body - up)) up++;
+    let room = 0; // clear tiles above his own head
+    while (room < up && !solidAt(g, own, body - 1 - room)) room++;
+    if (room >= up && has.jump && up <= g.tun.jump_tiles_up) return { go: 'jump', use: [] };
+    if (room >= up && can('wall_run') && up <= g.tun.wall_run_tiles) return { go: 'wall_run', use: ['wall_run'], top: (feet - up) * T };
+    if (can('wall_kick') && up > g.tun.jump_tiles_up) {
+      let back = 1; // is there another wall behind him to kick off?
+      while (back <= g.tun.wall_kick_gap_tiles && !solidAt(g, own - dir * back, body - 3)) back++;
+      if (back <= g.tun.wall_kick_gap_tiles) return { go: 'wall_kick', use: [], top: (feet - up) * T };
+    }
+    return TURN;
   }
-  if (solidAt(g, c, feet)) return 'walk';
+  if (solidAt(g, c, feet)) return WALK;
 
   // Nothing underfoot ahead. A step down is fine once he can jump; a real drop only if it has a bottom.
-  if (!canJump) return 'blocked';
+  if (!has.jump) return TURN;
   let depth = 1;
   while (feet + depth < g.map.rows && !solidAt(g, c, feet + depth)) depth++;
   const bottomless = feet + depth >= g.map.rows;
-  if (depth <= g.tun.jump_tiles_up) return bottomless ? jumpOrTurn(g, dir, c, feet) : 'walk';
-  return canClear(g, dir, c, feet) ? 'jump' : bottomless ? 'blocked' : 'walk';
-}
-const jumpOrTurn = (g, dir, c, feet) => (canClear(g, dir, c, feet) ? 'jump' : 'blocked');
-
-// Seconds in the air for a jump that lands `rise` px higher than it started.
-export function airtime(g, rise = 0) {
-  const v = g.tun.bob_jump_velocity, disc = v * v - 2 * g.tun.gravity * rise;
-  return disc < 0 ? 0 : (v + Math.sqrt(disc)) / g.tun.gravity;
+  if (!bottomless && depth <= g.tun.jump_tiles_up) return WALK;
+  return crossing(g, dir, c, feet) || (bottomless ? TURN : WALK);
 }
 
-// Is there floor within a plain running jump on the far side of the gap that starts at column c?
-function canClear(g, dir, c, feet) {
-  const T = g.T, speed = g.tun.bob_speed;
-  for (let k = 1; k <= 8; k++) {
-    for (let up = 1; up >= -1; up--) {
-      if (!solidAt(g, c + dir * k, feet - up) || solidAt(g, c + dir * k, feet - up - 1)) continue;
-      return speed * airtime(g, up * T) >= k * T + g.tun.auto_jump_lookahead_px + 2;
-    }
+function takeWay(g, way, vx) {
+  const b = g.bob, dir = Math.sign(vx);
+  for (const id of way.use || []) pay(g, g.has[id]);
+  const move = way.use?.length ? g.has[way.use[way.use.length - 1]] : null;
+  switch (way.go) {
+    case 'jump':
+      if (way.sprint) { b.sprinting = true; vx = dir * runSpeed(g); }
+      b.plan = way.double ? 'double' : null;
+      if (move) emit(g, 'move', { move: move.id });
+      jump(g);
+      return vx;
+    case 'slide': startAct(g, 'slide', move); return vx;
+    case 'wall_run': startAct(g, 'wall_run', move, { top: way.top }); return 0;
+    case 'wall_kick': startAct(g, 'wall_kick', g.has.wall_kick, { side: dir, over: dir, top: way.top }); jump(g); return vx;
+    case 'turn':
+      if (b.state === 'Run' || b.state === 'Think') { turn(g); return -vx; }
+      return 0;
   }
-  return false;
+  return vx;
+}
+
+// Seconds in the air for a jump that lands `rise` px higher than it started; `double` = with a second jump on the way down.
+export function airtime(g, rise = 0, double = false) {
+  const { bob_jump_velocity: v, gravity: G, double_jump_vy: fall } = g.tun;
+  const land = up => { const disc = v * v - 2 * G * up; return disc < 0 ? 0 : (v + Math.sqrt(disc)) / G; };
+  if (!double) return land(rise);
+  const t1 = (v + fall) / G + 1 / g.tun.sim_hz;
+  return t1 + land(rise - (v * t1 - G * t1 * t1 / 2));
+}
+
+// Cheapest way over the gap that starts at column c: a plain jump, then double jump, sprint, or both. Null if none.
+function crossing(g, dir, c, feet) {
+  const T = g.T, t = g.tun, can = ids => ids.every(id => g.has[id]) && g.bob.stamina >= ids.length;
+  let spot = null;
+  for (let k = 1; k <= 9 && !spot; k++) {
+    for (let up = 1; up >= -1 && !spot; up--) if (solidAt(g, c + dir * k, feet - up) && !solidAt(g, c + dir * k, feet - up - 1)) spot = { k, up };
+  }
+  if (!spot) return null;
+  const need = spot.k * T + t.auto_jump_lookahead_px + 2;
+  for (const use of [[], ['double_jump'], ['sprint'], ['sprint', 'double_jump']]) {
+    if (!can(use)) continue;
+    const double = use.includes('double_jump'), sprint = use.includes('sprint');
+    if (t.bob_speed * (sprint ? t.sprint_mult : 1) * airtime(g, spot.up * T, double) >= need) return { go: 'jump', use, double, sprint };
+  }
+  return null;
 }
 
 // ---------- threats ----------
@@ -177,7 +229,7 @@ function decide(g) {
   const b = g.bob, th = hazardById(g, b.threatId);
   if (!th) return setState(g, 'Run');
   const name = th.as || th.tool;
-  const known = g.moves.filter(m => m.trigger?.includes(name) && (ACTIONS[actionOf(m, th)].fits?.(g, m, th) ?? true));
+  const known = g.moves.toSorted((p, q) => (q.prefer || 0) - (p.prefer || 0)).filter(m => m.trigger?.includes(name) && (ACTIONS[actionOf(m, th)].fits?.(g, m, th) ?? true));
   if (!known.length) { b.handled.add(th.id); return setState(g, 'Run'); } // nothing he knows works: ignore it
   const move = !overwhelmed(g) && known.find(m => pay(g, m));             // too tired = no judgement either
   if (move) {
@@ -190,7 +242,7 @@ function decide(g) {
 }
 
 function dodge(g, dt) {
-  const b = g.bob, th = hazardById(g, b.threatId), run = b.dir * g.tun.bob_speed;
+  const b = g.bob, th = hazardById(g, b.threatId), run = b.dir * runSpeed(g);
   b.timer -= dt;
   const next = scanThreat(g, b.threatId);
   if (next) b.spotted = b.spotted?.id === next.id ? { id: next.id, t: b.spotted.t + dt } : { id: next.id, t: 0 };
@@ -199,6 +251,7 @@ function dodge(g, dt) {
   // After waiting for something to land he stands a beat longer to be sure.
   if (!th && b.waited && b.onGround && (b.linger += dt) < g.tun.wait_linger_s) return 0;
   if (th && (b.timer <= 0 || !KINDS[th.kind].recurring)) b.handled.add(th.id); // out of patience = goes anyway
+  b.sprinting = false;
   setState(g, 'Run');
   return run;
 }
@@ -217,9 +270,10 @@ function hemmedIn(g, th) {
 const inZone = (g, h) => { const [lo, hi] = KINDS[h.kind].zone(g, h), x = cx(g.bob); return x > lo && x < hi; };
 
 export const ACTIONS = {
+  ...MOVE_ACTIONS,
   jump_over: {
     // Something that walks at him he'd rather back away from, unless he is hemmed in or it keeps coming.
-    fits: (g, m, th) => !KINDS[th.kind].unit || !g.has.instinct || th.backed > 0 || hemmedIn(g, th),
+    fits: (g, m, th) => headroom(g) && (!KINDS[th.kind].unit || !g.has.instinct || th.backed > 0 || hemmedIn(g, th)),
     update(g, m, th) {
       const b = g.bob, run = b.dir * g.tun.bob_speed;
       if (b.dodgeJumped) return b.onGround ? null : run;

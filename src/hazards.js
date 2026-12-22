@@ -96,6 +96,21 @@ export const KINDS = {
   },
 };
 
+// harm(g, h, t): the box that would hurt him t seconds from now, or null. Bob's reflexes use it.
+const drift = (h, t, vx = h.vx || 0, vy = 0) => ({ x: h.x + vx * t, y: h.y + vy * t, w: h.w, h: h.h });
+const blastBox = (g, h, x, y) => { const r = g.toolDefs[h.tool].blast_px * 0.9; return { x: x - r, y: y - r, w: r * 2, h: r * 2 }; };
+const HARM = {
+  trap: (g, h) => (h.armed ? h : null),
+  meteor: (g, h, t) => (h.phase === 'fall' ? drift(h, t, 0, g.tun.meteor_fall_speed) : null),
+  boulder: (g, h, t) => (h.phase === 'roll' ? drift(h, t, h.vx, h.vy) : null),
+  goomba: (g, h, t) => drift(h, t),
+  goblin: (g, h, t) => ((h.mode === 'windup' && h.t <= t) || h.mode === 'swing' ? { x: cx(h) - (h.dir > 0 ? 0 : g.tun.goblin_reach_px), y: h.y, w: g.tun.goblin_reach_px, h: h.h } : null),
+  bullet: (g, h, t) => drift(h, t, h.vx, h.vy),
+  sheep: (g, h, t) => (h.fuse <= t + 0.05 ? blastBox(g, h, cx(h), h.y) : null),
+  bananabomb: (g, h, t) => ((h.groundY - h.y - h.h) / g.tun.banana_fall_px_s <= t ? blastBox(g, h, cx(h), h.groundY) : null),
+};
+for (const [k, fn] of Object.entries(HARM)) KINDS[k].harm = fn;
+
 export function updateHazards(g, dt) {
   for (const h of g.hazards) { h.age += dt; if (!h.gone) KINDS[h.kind].update(g, h, dt); }
   for (const h of g.spawn) g.hazards.push({ ...h, id: g.nextId++ }); // things tools let loose (bullets, bananas)

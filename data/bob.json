@@ -9,12 +9,42 @@
       "id": "instinct", "label": "Survival instinct", "unlock_group": "1b",
       "about": "stops and waits instead of running into danger he can see",
       "stamina_cost": 0, "trigger": ["meteor", "vent", "axe", "goomba", "goblin", "sheep", "banana"], "action": "wait_out",
-      "action_for": { "goomba": "back_off", "goblin": "back_off" }
+      "action_for": {"goomba": "back_off", "goblin": "back_off"}
     },
     {
       "id": "backstep", "label": "Step back", "unlock_group": "1b",
       "about": "gets out from under anything about to land or go off",
       "stamina_cost": 1, "trigger": ["meteor", "sheep", "banana"], "action": "clear_zone"
+    },
+    {
+      "id": "slide", "label": "Slide", "unlock_group": "2a",
+      "about": "slips under low barriers, axes and gunfire",
+      "stamina_cost": 1, "trigger": ["axe", "bullet", "boulder"], "action": "slide_under"
+    },
+    {
+      "id": "sprint", "label": "Sprint", "unlock_group": "2b",
+      "about": "outruns what chases him and clears wider gaps, 1 pip per half second",
+      "stamina_cost": 0, "stamina_per_s": 2, "trigger": ["goblin"], "action": "outrun", "prefer": 1
+    },
+    {
+      "id": "roll", "label": "Dodge roll", "unlock_group": "3a",
+      "about": "rolls through anything unharmed, but it costs 2 pips",
+      "stamina_cost": 2, "trigger": ["boulder", "trap"], "action": "roll_through"
+    },
+    {
+      "id": "wall_run", "label": "Wall run", "unlock_group": "4d",
+      "about": "runs straight up walls and girders",
+      "stamina_cost": 1, "trigger": []
+    },
+    {
+      "id": "wall_kick", "label": "Wall kick", "unlock_group": "5a",
+      "about": "kicks between walls, and back out of pits",
+      "stamina_cost": 1, "trigger": []
+    },
+    {
+      "id": "double_jump", "label": "Double jump", "unlock_group": "5b",
+      "about": "jumps again in mid-air when the landing looks bad",
+      "stamina_cost": 1, "trigger": []
     }
   ]
 }

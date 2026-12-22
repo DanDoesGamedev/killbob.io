@@ -26,7 +26,7 @@ export function createGame(data, levelIndex, seed = 1, overrides = {}, abilities
     w: tun.bob_w, h: tun.bob_h, vx: 0, vy: 0, onGround: false,
     dir, facing: dir, // dir = where he's headed; facing = where he's looking (they differ while he flees)
     state: 'Run', stamina: tun.bob_stamina_max, health: tun.bob_health,
-    timer: 0, threatId: null, move: null, act: null, panicMode: null, dodgeJumped: false, waited: false, linger: 0, spotted: null,
+    timer: 0, threatId: null, move: null, act: null, panicMode: null, dodgeJumped: false, waited: false, linger: 0, spotted: null, sprinting: false, plan: null, jumpsLeft: 1,
     handled: new Set(), iframes: 0,
   };
   return {

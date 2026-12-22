@@ -52,3 +52,7 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-22 | Tool art moved to `src/hazard-art.js`; one entry per kind | Same registry idea as the rules |  |
 | 2026-12-22 | Banana rain tuned so a fresh Bob survives about 70% and a tired one about 35% (200 seeds each) | First numbers killed a fresh Bob two times in three: a win button |  |
 | 2026-12-22 | Tapping a sheep lights it (5 s) instead of placing a tool; unlit it goes off after 15 s | #20 |  |
+| 2026-12-22 | Movement abilities live in `src/moves.js`: ACTS (slide, roll, wall run, wall kick) take Bob over until done; reflexes (roll, second jump) are checked every tick | #15. Folds in #4 (double jump) |  |
+| 2026-12-22 | Gaps: he picks the cheapest crossing he can afford (plain jump free, then double jump, sprint, both); if tired he turns back and returns with more stamina | One planner, no per-level scripting |  |
+| 2026-12-22 | Roll is a reflex for 2 pips when something is about to touch him on the ground; under 2 pips he is hit | Drain-then-hit is the puzzle of 3-4 |  |
+| 2026-12-22 | New tile `=`: low barrier, solid top half | Something to slide under |  |

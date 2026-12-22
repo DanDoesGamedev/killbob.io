@@ -1,3 +1,8 @@
 [
-  { "id": "w1", "name": "Tutorial", "blurb": "Bob can barely walk. Learn on him.", "groups": ["1a", "1b", "1c"] }
+  { "id": "w1", "name": "Tutorial", "blurb": "Bob can barely walk. Learn on him.", "groups": ["1a", "1b", "1c"] },
+  { "id": "w2", "name": "Getting the hang", "blurb": "Longer runs. He starts sliding, then sprinting.", "groups": ["2a", "2b"] },
+  { "id": "w3", "name": "Overtime", "blurb": "Fire, blades and sheep. Timing matters.", "groups": ["3a", "3b", "3c", "3d", "3e"] },
+  { "id": "w4", "name": "Armed and dangerous", "blurb": "You hire help. He finds a sword.", "groups": ["4a", "4b", "4c", "4d"] },
+  { "id": "w5", "name": "Parkour", "blurb": "Walls are a suggestion. So is the floor.", "groups": ["5a", "5b", "5c", "5d", "5e", "5f"] },
+  { "id": "w6", "name": "Work/Life Balance", "blurb": "Set up before he clocks in.", "groups": ["6a", "6b", "6c"] }
 ]

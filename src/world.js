@@ -18,7 +18,12 @@ function eachSolid(g, b, fn) {
   const T = g.T;
   const c0 = Math.floor(b.x / T), c1 = Math.floor((b.x + b.w - EPS) / T);
   const r0 = Math.floor(b.y / T), r1 = Math.floor((b.y + b.h - EPS) / T);
-  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (solidAt(g, c, r)) fn(c * T, r * T, (r + 1) * T);
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+    const ch = tileAt(g, c, r);
+    if (!isSolid(ch)) continue;
+    const bottom = ch === '=' ? (r + 0.5) * T : (r + 1) * T; // a low barrier leaves a gap to slide through
+    if (b.y < bottom - EPS) fn(c * T, r * T, bottom);
+  }
 }
 export function overlapsSolid(g, b) {
   let hit = false;
