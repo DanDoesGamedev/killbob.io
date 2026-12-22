@@ -79,3 +79,5 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-22 | The editor's level is exactly a row of data/levels.json; Play this runs it through the same createGame | #7. Nothing to convert, so an export can't differ from what was tested |  |
 | 2026-12-22 | In the editor, dragging paints and a Scroll brush pans; pasted levels can't set tunables, and their text is escaped | #7. Painting needs the drag. A level from a stranger should not be able to hang or script the page |  |
 | 2026-12-22 | Difficulty limits are tested on every push: random tapping wins at most 2 in 3 on any level, a beginner at least 1 in 4, a regular or expert planner at least 7 in 10 | Asked for in the update. Fixed seeds, so the numbers never wobble; levels run in parallel (about 10 s) |  |
+| 2026-12-22 | Sound effects are synthesised from notes in data/sounds.json; no audio files | Nothing to download or license, and a new sound is a data row |  |
+| 2026-12-22 | Settings (sound, Bob talks, shake and slow motion) sit on the title screen and in the pause menu; motion follows the device's reduced-motion setting until changed | Polish pass |  |
