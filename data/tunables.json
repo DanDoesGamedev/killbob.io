@@ -20,7 +20,7 @@
   "gravity": 1500,
   "max_fall_speed": 900,
 
-  "bob_speed": 90,
+  "bob_speed": 76,
   "bob_w": 18,
   "bob_h": 26,
   "bob_jump_velocity": 560,
@@ -33,7 +33,7 @@
   "hit_iframes_s": 0.6,
   "bob_sight_px": 170,
   "bob_hear_px": 420,
-  "dodge_jump_ttc": 0.12,
+  "dodge_jump_ttc": 0.07,
   "dodge_timeout_s": 4,
   "meteor_safe_margin_px": 4,
   "panic_flee_chance": 0.5,
@@ -45,6 +45,19 @@
 
   "meteor_fall_speed": 900,
   "boulder_speed": 220,
+  "boulder_entry_px": 340,
+
+  "stage_max_w_px": 1100,
+  "stage_max_aspect": 1.15,
+  "camera_view_h_px": 400,
+  "camera_min_view_px": 430,
+  "camera_follow_rate": 4,
+  "camera_lead_px": 70,
+  "camera_lift_px": 40,
+  "zoom_min": 0.45,
+  "zoom_max": 2.6,
+  "pan_keys_px_s": 700,
+  "tap_slop_px": 9,
 
   "run_cycle_rad_per_px": 0.17,
   "pip_arc_px": 19,

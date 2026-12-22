@@ -6,7 +6,7 @@
     "uses": 3,
     "cooldown": 1.0,
     "telegraph_ms": 800,
-    "hitbox": { "w": 26, "h": 10 },
+    "hitbox": { "w": 20, "h": 10 },
     "effect": "kill_on_hit",
     "color": "#fb7185",
     "hint": "Tap the floor. It takes a moment to arm."
@@ -33,6 +33,6 @@
     "hitbox": { "w": 26, "h": 26 },
     "effect": "kill_on_hit",
     "color": "#94a3b8",
-    "hint": "Tap near a side. It rolls in from that edge at that height."
+    "hint": "Tap left or right of Bob. It rolls at him from that side, at that height."
   }
 ]

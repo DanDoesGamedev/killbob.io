@@ -81,7 +81,7 @@ Levels are **ASCII tile maps** in JSON, so the editor can come later and agents 
 
 | Key | Meaning | Start |
 |---|---|---|
-| `bob_speed` | run speed | 90 |
+| `bob_speed` | run speed (slow, so you plan ahead) | 76 |
 | `bob_think_ms` | reaction delay (difficulty) | 350 |
 | `bob_stamina_max` | pips; each move costs `stamina_cost` (and `stamina_per_s` while held) from `bob.json` | 5 |
 | `stamina_regen` | per second | 0.5 |
@@ -89,7 +89,7 @@ Levels are **ASCII tile maps** in JSON, so the editor can come later and agents 
 | `shared_cooldown` | cooldown put on the *other* tools by any use | 0.5 |
 | `chain_window_s` | uses closer than this count as a chain | 2.5 |
 | `bob_sight_px` / `bob_hear_px` | how far ahead he sees traps/shadows / hears boulders | 170 / 420 |
-| `dodge_jump_ttc` | jumps when contact is this many seconds away | 0.12 |
+| `dodge_jump_ttc` | jumps when contact is this many seconds away | 0.07 |
 | `panic_flee_chance` | chance a tired Bob flees instead of running blind | 0.5 |
 | `panic_recover_stamina` | stamina needed to stop panicking | 1 |
 
