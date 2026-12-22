@@ -52,6 +52,11 @@
       "stamina_cost": 1, "trigger": ["goomba"], "action": "stomp", "prefer": 2
     },
     {
+      "id": "smash", "label": "Smash", "unlock_group": "3d",
+      "about": "breaks boulders, girders and cracked rock, if he has 3 pips or more",
+      "stamina_cost": 2, "min_stamina": 3, "trigger": ["boulder"], "action": "smash", "prefer": 1
+    },
+    {
       "id": "sword", "label": "Sword lunge", "unlock_group": "4a",
       "about": "stabs what stands in his way, then needs a moment to recover",
       "stamina_cost": 1, "trigger": ["goblin", "goomba"], "action": "sword", "prefer": 1

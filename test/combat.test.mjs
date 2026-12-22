@@ -47,6 +47,26 @@ test('deflect: sends bullets back at the turret', () => {
   assert.ok(hits < without, `${hits} hits with, ${without} without`);
 });
 
+test('smash: breaks a boulder when fresh; jumps it when tired', () => {
+  const play = stamina => {
+    const out = [];
+    for (let d = 200; d <= 280; d += 20) {
+      const g = drop('boulder', d, [...BASE, 'smash'], { stamina_regen: 0 });
+      g.bob.stamina = stamina;
+      const s = watch(g, 5, 'squash');
+      out.push([s[0]?.how, g.bob.state === 'Dead', g.bob.stamina].join());
+    }
+    return [...new Set(out)];
+  };
+  assert.deepEqual(play(5), ['smash,false,3']);
+  assert.deepEqual(play(2.5), [',false,1.5']);
+});
+
+test('smash: goes through a cracked wall', () => {
+  const T = [H, H, H, H, H, put(FLOOR, 12, '%%'), H];
+  assert.equal(run(lab({ tiles: T, abilities: [...BASE, 'smash'] }), 60).outcome?.reason, 'escaped');
+});
+
 test('mining: digs through cracked rock and girders, not solid rock', () => {
   const wall = ch => [H, H, H, H, H, put(FLOOR, 12, ch.repeat(3)), H];
   const ends = (tiles, abilities) => run(lab({ tiles, abilities }), 60).outcome?.reason ?? 'never';

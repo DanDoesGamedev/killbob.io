@@ -60,3 +60,4 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-22 | Sword recovery (0.2 s standing still) is the player's window | Source notes ask for it; it stops the sword being free |  |
 | 2026-12-22 | Deflected bullets kill any unit they hit; deflected bananas vanish | Answers "bananas?" in #16 simply |  |
 | 2026-12-22 | Smash (#6) and Mining both stay | Dan, 2026-12-22. Smash is a costly instant answer; mining is cheap and slow |  |
+| 2026-12-22 | Smash needs 3 pips in hand (`min_stamina`) and costs 2; below that he jumps boulders again | #6: chooses smash or jump by stamina, as data, not a script |  |
