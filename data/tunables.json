@@ -128,6 +128,16 @@
   "double_jump_vy": 260,
   "double_jump_ttc": 0.2,
 
+  "stomp_bounce_px_s": 230,
+  "sword_reach_px": 26,
+  "sword_lunge_px_s": 230,
+  "sword_lunge_s": 0.12,
+  "sword_recover_s": 0.2,
+  "parry_px": 34,
+  "parry_lead_px": 14,
+  "parry_s": 0.4,
+  "mine_s": 0.35,
+
   "stage_max_w_px": 1100,
   "stage_max_aspect": 1.15,
   "camera_view_h_px": 400,
