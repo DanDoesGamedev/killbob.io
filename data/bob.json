@@ -19,7 +19,7 @@
     {
       "id": "slide", "label": "Slide", "unlock_group": "2a",
       "about": "slips under low barriers, axes and gunfire",
-      "stamina_cost": 1, "trigger": ["axe", "bullet", "boulder"], "action": "slide_under"
+      "stamina_cost": 1, "trigger": ["axe", "bullet"], "action": "slide_under", "prefer": 0.5
     },
     {
       "id": "sprint", "label": "Sprint", "unlock_group": "2b",
@@ -72,7 +72,7 @@
       "stamina_cost": 1, "trigger": []
     },
     {
-      "id": "rope_swing", "label": "Rope swing", "unlock_group": "5f",
+      "id": "rope_swing", "label": "Rope swing", "unlock_group": "5e",
       "about": "swings from hooks over gaps, and catches himself when he falls",
       "stamina_cost": 2, "trigger": []
     },

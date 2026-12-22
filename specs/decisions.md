@@ -70,3 +70,5 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-22 | Setup phase: tools placed before Bob arrives are frozen until he clocks in; cooldowns run 3x faster meanwhile | #18. A gauntlet that burns out before he comes would be pointless |  |
 | 2026-12-22 | Space = hold to skip during setup, camera lock otherwise | One key, never both at once |  |
 | 2026-12-22 | Barks have their own randomness and never touch the rules | Same seed, same Bob, whether he talks or not (tested) |  |
+| 2026-12-22 | Axe hangs shorter (90 px) and swings slower (3.6 s) so a patient Bob can also run past it; vents and axes are judged with a 0.05 s margin | Without Slide an axe was a certain kill, and vents killed him by rounding error |  |
+| 2026-12-22 | A goomba won't climb out while Bob is standing on it; a cornered Bob jumps at once instead of backing into the wall | Dropping one at his feet was a free kill |  |

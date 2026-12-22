@@ -6,10 +6,12 @@ import { ready, gapAhead, isPassed, floorRow } from './hazard-util.js';
 export function safeToRun(g, h, reach) {
   const b = g.bob, speed = g.tun.bob_speed, box = { x: b.x, y: b.y, w: b.w, h: b.h };
   const secs = (reach + b.w * 2) / speed;
-  for (let t = 0; t <= secs; t += 0.05) {
+  for (let t = 0; t <= secs; t += 0.03) {
     box.x = b.x + b.dir * speed * t;
-    const danger = boxAt(g, h, t);
-    if (danger && overlap(box, danger)) return false;
+    for (const slip of [-0.05, 0, 0.05]) { // he likes a little margin either way
+      const danger = boxAt(g, h, t + slip);
+      if (danger && overlap(box, danger)) return false;
+    }
   }
   return true;
 }
