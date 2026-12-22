@@ -20,7 +20,7 @@ export function menuHtml(data, { beaten, name, world }) {
     <p>${w.blurb}</p>
     <ol class="levels">${list.map(i => `<li><button data-level="${i}" ${open[i] ? '' : 'disabled'} class="${i === next ? 'next' : ''}"><b>${levelCode(data, i)}</b>${data.levels[i].name}
       ${beaten.includes(data.levels[i].id) ? '<span class="done">✓ killed</span>' : open[i] ? '' : '<span class="shut">locked</span>'}</button></li>`).join('')}</ol>
-    <div class="row"><button data-book>Knowledge book</button><a class="ddgd-quit" href="/">Quit game</a></div>
+    <div class="row"><button data-book>Knowledge book</button><button data-edit>Level editor</button><a class="ddgd-quit" href="/">Quit game</a></div>
   </div>`;
 }
 
