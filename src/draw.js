@@ -48,8 +48,14 @@ export function drawGame(ctx, g, view) {
 }
 
 function drawTile(ctx, g, c, r, P, T, bg) {
-  if (!solidAt(g, c, r)) return;
   const ch = tileAt(g, c, r);
+  if (ch === 'o') {                               // grapple point: a ring on a bolt
+    const x = (c + 0.5) * T, y = (r + 0.5) * T;
+    ctx.fillStyle = P.tile_edge; ctx.fillRect(x - 5, y - 12, 10, 5);
+    ctx.strokeStyle = P.exit; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 6, 0, TAU); ctx.stroke();
+    return;
+  }
+  if (!solidAt(g, c, r)) return;
   if (ch === 'g') {                               // girder: lattice
     ctx.strokeStyle = P.girder; ctx.lineWidth = 2.5;
     const x = c * T + 5, y = r * T, w = T - 10;
@@ -82,6 +88,10 @@ function drawBob(ctx, g, view, P, bg) {
   const b = g.bob, tun = view.tunables, col = P[STATE_COLOUR[b.state]];
   ctx.save();
   if (b.iframes > 0 && Math.floor(g.time * 20) % 2) ctx.globalAlpha = 0.4;
+  if (b.act?.kind === 'swing') {
+    ctx.strokeStyle = P.text; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(b.act.x, b.act.y); ctx.lineTo(b.x + b.w / 2, b.y + 2); ctx.stroke();
+  }
   drawBody(ctx, { x: b.x + b.w / 2, feet: b.y + b.h, facing: b.facing, pose: poseFor(b), phase: view.phase, t: g.time,
     moving: !!b.vx, color: col, skin: P.bob_skin, ink: bg });
   drawPips(ctx, view.pips, b, tun, view.dt, col, P.muted);

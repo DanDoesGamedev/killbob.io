@@ -142,6 +142,13 @@
   "smash_reach_px": 40,
   "smash_tiles": 2,
 
+  "rope_reach_px": 190,
+  "rope_push": 3.2,
+  "rope_gravity": 1100,
+  "rope_reel_px_s": 45,
+  "rope_min_px": 40,
+  "rope_hop_px_s": 280,
+
   "stage_max_w_px": 1100,
   "stage_max_aspect": 1.15,
   "camera_view_h_px": 400,

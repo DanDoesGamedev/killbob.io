@@ -1,7 +1,7 @@
 // Levels, worlds and ability progression. Pure data in, data out.
 
 export const TILES = {
-  '.': 'air', '#': 'solid', '%': 'breakable: explosions make holes in it, Bob can dig it', '=': 'low barrier: solid top half, open below. He slides under it, or jumps over', S: 'spawn (exactly one)', E: 'exit (exactly one)',
+  '.': 'air', '#': 'solid', '%': 'breakable: explosions make holes in it, Bob can dig it', '=': 'low barrier: solid top half, open below. He slides under it, or jumps over', o: 'grapple point: air, but Bob can hang a rope from it', S: 'spawn (exactly one)', E: 'exit (exactly one)',
 };
 const SOLID = { '#': 1, '%': 1, '=': 1, g: 1 }; // g = a girder the player put up (never in level data)
 export const isBreakable = ch => ch === '%' || ch === 'g';

@@ -5,6 +5,7 @@
 import { solidAt, tileAt, moveBox, overlap, cx, emit, kill, rnd, EPS, hazardById } from './world.js';
 import { isBreakable } from './level.js';
 import { KINDS } from './hazards.js';
+import { grapplePoint, canSwing } from './rope.js';
 import { ACTS, MOVE_ACTIONS, startAct, reflexes, catchFall, headroom } from './moves.js';
 
 // ---------- stamina: costs live only in bob.json ----------
@@ -100,7 +101,7 @@ export function updateBob(g, dt) {
   }
   if (b.act) return physics(g, dt); // the dodge just started a move
 
-  if (!b.onGround && b.vy !== 0) vx = b.vx; // in the air he is committed to his jump
+  if (!b.onGround && b.vx) vx = b.vx; // in the air he is committed to his jump
   else if (b.sprinting && b.move?.action !== 'outrun') b.sprinting = false; // that sprint was for one jump
 
   // The AI does the platforming: steps and short gaps cost no stamina. What he can't cross, he turns back from.
@@ -129,7 +130,7 @@ function physics(g, dt, floats = false) {
 const WALK = { go: 'walk' }, TURN = { go: 'turn' };
 
 // What the ground in front of him asks for, given what he can do and afford right now:
-//   { go: 'walk' | 'turn' | 'jump' | 'slide' | 'wall_run' | 'dig' | 'smash' | 'wall_kick', use: [ability ids to pay for], ... }
+//   { go: 'walk' | 'turn' | 'jump' | 'slide' | 'wall_run' | 'dig' | 'swing' | 'smash' | 'wall_kick', use: [ability ids to pay for], ... }
 export function wayAhead(g, dir) {
   const b = g.bob, T = g.T, look = g.tun.auto_jump_lookahead_px, has = g.has;
   const c = Math.floor((dir > 0 ? b.x + b.w + look : b.x - look) / T);
@@ -163,7 +164,10 @@ export function wayAhead(g, dir) {
   while (feet + depth < g.map.rows && !solidAt(g, c, feet + depth)) depth++;
   const bottomless = feet + depth >= g.map.rows;
   if (!bottomless && depth <= g.tun.jump_tiles_up) return WALK;
-  return crossing(g, dir, c, feet) || (bottomless ? TURN : WALK);
+  const over = crossing(g, dir, c, feet);
+  if (over || !bottomless) return over || WALK;
+  const point = can('rope_swing') && grapplePoint(g, dir);
+  return point && canSwing(g, point) ? { go: 'swing', use: ['rope_swing'], point } : TURN;
 }
 
 function takeWay(g, way, vx) {
@@ -180,6 +184,7 @@ function takeWay(g, way, vx) {
     case 'slide': startAct(g, 'slide', move); return vx;
     case 'wall_run': startAct(g, 'wall_run', move, { top: way.top }); return 0;
     case 'wall_kick': startAct(g, 'wall_kick', g.has.wall_kick, { side: dir, over: dir, top: way.top }); jump(g); return vx;
+    case 'swing': startAct(g, 'swing', move, way.point); return vx;
     case 'smash': startAct(g, 'smash', move); return 0;
     case 'dig': startAct(g, 'dig', move, { c: way.c, r: way.r }); return 0;
     case 'turn':

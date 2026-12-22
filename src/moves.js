@@ -2,6 +2,7 @@
 // ACTS run instead of the state machine while b.act is set: update() steers him and returns false when it is over.
 import { solidAt, overlapsSolid, overlap, cx, emit } from './world.js';
 import { KINDS } from './hazards.js';
+import { ROPE_ACT, grapplePoint } from './rope.js';
 import { COMBAT_ACTS, COMBAT_ACTIONS, incoming } from './combat.js';
 import { pay, canAfford, drain, jump, runSpeed } from './bob.js';
 
@@ -35,6 +36,7 @@ export const anyImminent = (g, secs) => g.hazards.find(h => !h.friendly && immin
 
 export const ACTS = {
   ...COMBAT_ACTS,
+  swing: ROPE_ACT,
   slide: {
     pose: 'slide',
     start(g) { setHeight(g, g.tun.bob_slide_h); },
@@ -156,12 +158,15 @@ export function reflexes(g) {
   jump(g);
 }
 
-// Falling down a pit with a wall in reach: kick back up out of it.
+// Falling into nothing: throw a rope if there is something to hang it on, or kick back up off a wall.
 export function catchFall(g) {
-  const b = g.bob, k = g.has.wall_kick, T = g.T;
-  if (!k || b.act || b.onGround || b.vy < 60 || !canAfford(g, k)) return;
+  const b = g.bob, k = g.has.wall_kick, rope = g.has.rope_swing, T = g.T;
+  if ((!k && !rope) || b.act || b.onGround || b.vy < 60) return;
   const row = Math.floor((b.y + b.h / 2) / T);
   for (let r = row + 1; r < g.map.rows; r++) if (solidAt(g, Math.floor(cx(b) / T), r)) return; // there's a floor down there
+  const point = rope && canAfford(g, rope) && grapplePoint(g, b.dir);
+  if (point) { pay(g, rope); return startAct(g, 'swing', rope, point); }
+  if (!k || !canAfford(g, k)) return;
   for (const side of [b.dir, -b.dir]) {
     const c = Math.floor((side > 0 ? b.x + b.w + 6 : b.x - 6) / T);
     if (!solidAt(g, c, row) || !solidAt(g, c, Math.floor((b.y + 2) / T))) continue;

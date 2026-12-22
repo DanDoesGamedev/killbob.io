@@ -61,3 +61,5 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-22 | Deflected bullets kill any unit they hit; deflected bananas vanish | Answers "bananas?" in #16 simply |  |
 | 2026-12-22 | Smash (#6) and Mining both stay | Dan, 2026-12-22. Smash is a costly instant answer; mining is cheap and slow |  |
 | 2026-12-22 | Smash needs 3 pips in hand (`min_stamina`) and costs 2; below that he jumps boulders again | #6: chooses smash or jump by stamina, as data, not a script |  |
+| 2026-12-22 | Rope swing: Bob simulates the pendulum first and only swings if some release lands on ground; a falling Bob throws the rope regardless | First version fell short of about half the gaps |  |
+| 2026-12-22 | New tile `o`: grapple point (air). Constants: `rope_*` in tunables | #5 |  |
