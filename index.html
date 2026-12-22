@@ -28,14 +28,10 @@
              padding: 6px 8px; font-size: 12px; background: #070b18d9; border: 1px solid var(--line); border-radius: 4px; }
     #panel .lbl { display: inline-block; width: 9ch; color: var(--muted); font-size: 10px; letter-spacing: .06em; }
     #panel .state { font-weight: 700; }
-    #panel .pips { display: inline-flex; gap: 3px; vertical-align: middle; }
-    #panel .pip { position: relative; width: 14px; height: 10px; border: 1px solid var(--muted); border-radius: 2px; overflow: hidden; }
-    #panel .pip i { position: absolute; inset: 0; background: var(--pip, var(--accent)); transform-origin: left; }
     #panel .warn { display: none; color: var(--danger); font-weight: 700; font-size: 11px; }
     #panel.out .warn { display: block; animation: blink .5s steps(2) infinite; }
-    #panel.out .pip { border-color: var(--danger); }
     @keyframes blink { 50% { opacity: .25; } }
-    @media (max-width: 480px) { #panel { font-size: 10px; padding: 4px 6px; } #panel .pip { width: 10px; height: 8px; } }
+    @media (max-width: 480px) { #panel { font-size: 10px; padding: 4px 6px; } }
     #toolbar { display: flex; gap: 6px; width: 100%; max-width: 960px; justify-content: center; }
     .tool { position: relative; overflow: hidden; flex: 1 1 0; max-width: 200px; min-height: 52px; padding: 6px 8px;
             font: inherit; font-size: 13px; text-align: left; color: var(--ink); background: #0e1530;
