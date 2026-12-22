@@ -32,7 +32,7 @@ export function createGame(data, levelIndex, seed = 1, overrides = {}, abilities
   return {
     level, levelIndex, tun, T, map, tools, toolDefs, bob,
     moves: abilities, has: Object.fromEntries(abilities.map(m => [m.id, m])),
-    hazards: [], nextId: 1, chain: 0, sinceLastUse: Infinity,
+    hazards: [], spawn: [], nextId: 1, chain: 0, sinceLastUse: Infinity,
     time: 0, acc: 0, countdown: null, still: { x: bob.x, t: 0 }, outcome: null, events: [], rng: seed >>> 0,
   };
 }
@@ -41,7 +41,7 @@ export function createGame(data, levelIndex, seed = 1, overrides = {}, abilities
 export function cloneGame(g) {
   const b = g.bob;
   return {
-    ...g, events: [], still: { ...g.still },
+    ...g, events: [], spawn: [], still: { ...g.still },
     bob: { ...b, handled: new Set(b.handled), act: b.act && { ...b.act } },
     hazards: g.hazards.map(h => ({ ...h })),
     tools: Object.fromEntries(Object.entries(g.tools).map(([id, s]) => [id, { ...s }])),

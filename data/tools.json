@@ -87,5 +87,38 @@
     "effect": "kill_on_hit",
     "color": "#cbd5e1",
     "hint": "Tap under a ceiling. Swings low, but not down to the floor."
+  },
+  {
+    "id": "goomba",
+    "name": "Goomba",
+    "kind": "goomba",
+    "cooldown": 1.4,
+    "telegraph_ms": 500,
+    "hitbox": { "w": 20, "h": 18 },
+    "effect": "kill_on_hit",
+    "color": "#d97706",
+    "hint": "Tap the floor. Walks, bumps and turns. Bob backs off from it, so catch him between two things."
+  },
+  {
+    "id": "goblin",
+    "name": "Goblin mook",
+    "kind": "goblin",
+    "cooldown": 2.4,
+    "telegraph_ms": 600,
+    "hitbox": { "w": 20, "h": 28 },
+    "effect": "kill_on_hit",
+    "color": "#4ade80",
+    "hint": "Tap the floor. Patrols, then charges Bob and swings an axe."
+  },
+  {
+    "id": "turret",
+    "name": "Turret",
+    "kind": "turret",
+    "cooldown": 2.4,
+    "telegraph_ms": 700,
+    "hitbox": { "w": 22, "h": 24 },
+    "effect": "kill_on_hit",
+    "color": "#e879f9",
+    "hint": "Tap the floor. Sweeps side to side, stops to shoot when Bob is close."
   }
 ]

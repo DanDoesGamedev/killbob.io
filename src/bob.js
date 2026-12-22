@@ -170,10 +170,14 @@ export function scanThreat(g, except = null) {
   return best;
 }
 
+// Usually a move does one thing; `action_for` lets it answer some tools differently (instinct: wait, or back off).
+const actionOf = (m, th) => m.action_for?.[th.as || th.tool] ?? m.action;
+
 function decide(g) {
   const b = g.bob, th = hazardById(g, b.threatId);
   if (!th) return setState(g, 'Run');
-  const known = g.moves.filter(m => m.trigger?.includes(th.tool) && (ACTIONS[m.action].fits?.(g, m, th) ?? true));
+  const name = th.as || th.tool;
+  const known = g.moves.filter(m => m.trigger?.includes(name) && (ACTIONS[actionOf(m, th)].fits?.(g, m, th) ?? true));
   if (!known.length) { b.handled.add(th.id); return setState(g, 'Run'); } // nothing he knows works: ignore it
   const move = !overwhelmed(g) && known.find(m => pay(g, m));             // too tired = no judgement either
   if (move) {
@@ -190,7 +194,7 @@ function dodge(g, dt) {
   b.timer -= dt;
   const next = scanThreat(g, b.threatId);
   if (next) b.spotted = b.spotted?.id === next.id ? { id: next.id, t: b.spotted.t + dt } : { id: next.id, t: 0 };
-  const vx = th && b.timer > 0 ? ACTIONS[b.move.action].update(g, b.move, th, dt) : null;
+  const vx = th && b.timer > 0 ? ACTIONS[actionOf(b.move, th)].update(g, b.move, th, dt) : null;
   if (vx !== null) { b.waited = vx === 0 && b.onGround; return vx; }
   // After waiting for something to land he stands a beat longer to be sure.
   if (!th && b.waited && b.onGround && (b.linger += dt) < g.tun.wait_linger_s) return 0;
@@ -199,10 +203,23 @@ function dodge(g, dt) {
   return run;
 }
 
+// Is there trouble (or a wall) close on the side he would back into?
+function hemmedIn(g, th) {
+  const b = g.bob, away = Math.sign(cx(b) - cx(th)) || -b.dir, reach = g.tun.back_off_s * g.tun.bob_speed;
+  if (solidAt(g, Math.floor((cx(b) + away * g.T) / g.T), Math.floor((b.y + b.h - 2) / g.T))) return true;
+  return g.hazards.some(h => {
+    if (h === th || h.gone || h.kind === 'girder' || h.kind === 'turret') return false;
+    const d = (cx(h) - cx(b)) * away;
+    return d > 0 && d < reach + 40 && Math.abs(h.y + h.h - (b.y + b.h)) < g.T * 1.5;
+  });
+}
+
 const inZone = (g, h) => { const [lo, hi] = KINDS[h.kind].zone(g, h), x = cx(g.bob); return x > lo && x < hi; };
 
 export const ACTIONS = {
   jump_over: {
+    // Something that walks at him he'd rather back away from, unless he is hemmed in or it keeps coming.
+    fits: (g, m, th) => !KINDS[th.kind].unit || !g.has.instinct || th.backed > 0 || hemmedIn(g, th),
     update(g, m, th) {
       const b = g.bob, run = b.dir * g.tun.bob_speed;
       if (b.dodgeJumped) return b.onGround ? null : run;
@@ -210,6 +227,15 @@ export const ACTIONS = {
       if (c.passed) return null;
       if (b.onGround && c.ttc <= g.tun.dodge_jump_ttc) { jump(g); b.dodgeJumped = true; }
       return run;
+    },
+  },
+  // Turn and run for a moment. Free, but it costs him ground.
+  back_off: {
+    fits: (g, m, th) => !th.backed && !hemmedIn(g, th),
+    update(g, m, th) {
+      const b = g.bob, away = Math.sign(cx(b) - cx(th)) || -b.dir;
+      if (b.timer < g.tun.dodge_timeout_s - g.tun.back_off_s) { th.backed = 1; return null; }
+      return away * g.tun.bob_speed;
     },
   },
   // Survival instinct: stop short of where it will land and let it pass. Free, but only from outside the zone.
