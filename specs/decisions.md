@@ -47,3 +47,6 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-22 | Girders are 3 tiles tall and crumble after `girder_life_s` | Until Bob can climb or dig they would wall him in for good |  |
 | 2026-12-22 | Bob waits for anything on a timer only if running through now would hurt (`safeToRun` plays the hazard forward); after `dodge_timeout_s` he goes anyway | One rule covers vents and axes; no stand-offs |  |
 | 2026-12-22 | After waiting for a meteor he stands `wait_linger_s` longer | Gives the spike plate a fair window: shadow in front of him, he stops dead on the plate |  |
+| 2026-12-22 | Units live in `src/units.js` (goomba, goblin, turret). Bob backs off from a walker once for free, then pays to jump it; hemmed in = he must pay at once | #19 / 2-2 "he turns back, sandwich him". Backing off for ever would stall the level |  |
+| 2026-12-22 | Goblins only hurt with the swing, which has a wind-up; units fade after `unit_life_s`, turrets after `turret_bursts` bursts | Readable tell, and no level fills up for good |  |
+| 2026-12-22 | Tool art moved to `src/hazard-art.js`; one entry per kind | Same registry idea as the rules |  |

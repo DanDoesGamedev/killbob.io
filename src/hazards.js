@@ -6,13 +6,16 @@
 //   inFlight                         -> true if it is still on its way (holds the out-of-tools countdown)
 //   zone(g, h)                       -> [left, right] he must not stand in (optional)
 //   safe(g, h)                       -> true when he could run through right now (things on a timer)
+//   unit                             -> 'small' | 'big' | 'gun' for things Bob can fight
 //   recurring                        -> true if it stays a threat after he has dodged it once
 import { solidAt, overlapsSolid, moveBox, overlap, cx, emit, hitBob } from './world.js';
 import { ready, gapAhead, isPassed, floorRow, closingOn, explode } from './hazard-util.js';
 import { TRAP_KINDS } from './traps.js';
+import { UNIT_KINDS } from './units.js';
 
 export const KINDS = {
   ...TRAP_KINDS,
+  ...UNIT_KINDS,
 
   trap: {
     place(g, def, base, c, r) {
@@ -92,5 +95,7 @@ export const KINDS = {
 
 export function updateHazards(g, dt) {
   for (const h of g.hazards) { h.age += dt; if (!h.gone) KINDS[h.kind].update(g, h, dt); }
+  for (const h of g.spawn) g.hazards.push({ ...h, id: g.nextId++ }); // things tools let loose (bullets, bananas)
+  g.spawn.length = 0;
   g.hazards = g.hazards.filter(h => !h.gone);
 }
