@@ -149,7 +149,7 @@ function syncToolbar() {
     const s = game.tools[btn.dataset.tool];
     btn.classList.toggle('sel', btn.dataset.tool === selected);
     btn.classList.toggle('empty', s.uses <= 0);
-    btn.querySelector('.u').textContent = s.uses <= 0 ? 'none left' : `${s.uses} left${s.cooldown > 0 ? ` · ${s.cooldown.toFixed(1)}s` : ''}`;
+    btn.querySelector('.u').textContent = s.uses <= 0 ? 'none left' : `${s.uses} left${s.cooldown > 0 ? ` ${s.cooldown.toFixed(1)}s` : ''}`;
     btn.querySelector('.cd').style.transform = `scaleX(${s.cooldownMax ? s.cooldown / s.cooldownMax : 0})`;
   }
   $('hint').textContent = (game.tools[selected]?.def.hint ?? '').replaceAll('{bob}', name) + (TOUCH && !custom && worldOf(data, game.levelIndex) === worlds[0] ? ' Hold a tool for more.' : '');
@@ -277,7 +277,7 @@ function fit() {
   if (!game) return;
   const cssW = Math.min($('app').clientWidth - 16, tunables.stage_max_w_px);
   const below = toolbar.offsetHeight + $('hint').offsetHeight + $('bar').offsetHeight;
-  const cssH = Math.round(Math.max(200, Math.min(innerHeight - below - 52, cssW * tunables.stage_max_aspect)));
+  const cssH = Math.round(Math.max(200, Math.min(innerHeight - below - 54, cssW * tunables.stage_max_aspect)));
   const dpr = devicePixelRatio || 1;
   canvas.style.width = `${cssW}px`;
   canvas.style.height = `${cssH}px`;

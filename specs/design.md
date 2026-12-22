@@ -52,8 +52,9 @@ stateDiagram-v2
 - **Reaction-driven:** Bob reacts to threats he can see (falling meteor, boulder sound). It's "GOAP-style but not quite", per the Masterfile note.
 
 ### You (the god)
-- **3 tools** in the MVP: **trap** (place on floor), **meteor** (drop from above), **boulder** (roll from an edge).
+- **13 tools**, met a few at a time: trap, meteor, boulder, pit trap, girder, spike plate, flame vent, swinging axe, goomba, goblin, turret, sheep bomb, banana rain. How each works: `data/tools.json`, or the knowledge book in the game.
 - **Limited uses** per level. Out of tools = lose.
+- **Setup (World 6):** you place tools before Bob arrives; cooldowns run 3x faster meanwhile.
 - **Shared cooldown escalation:** using any tool puts the others on a short cooldown. Chain several and the cooldown grows.
 
 ### Edge cases
@@ -63,19 +64,31 @@ stateDiagram-v2
 
 | File | One row is | Key fields |
 |---|---|---|
-| `data/tools.json` | a god tool | `id`, `name`, `kind` (entry in `src/hazards.js` `KINDS`), `cooldown`, `telegraph_ms`, `hitbox`, `effect`, `color`, `hint` |
+| `data/tools.json` | a god tool | `id`, `name`, `kind` (entry in `src/hazards.js` `KINDS`), `cooldown`, `telegraph_ms`, `hitbox`, `effect`, `color`, `hint` (how to use it), `about` (how it behaves) |
 | `data/worlds.json` | a world | `id`, `name`, `blurb`, `groups[]` (in play order) |
-| `data/levels.json` | a level, any size, in play order | `id`, `name`, `group`, `tiles[]` (legend: `TILES` in `src/level.js`), `tools{}` (id → uses), optional `tunables{}` |
-| `data/bob.json` | one of Bob's abilities | `id`, `label`, `about`, `unlock_group` (gained when that group is finished), `stamina_cost`, `stamina_per_s`, `trigger[]` (tool ids), `action` (entry in `src/bob.js` `ACTIONS`), `add{}` (passives: tunable += value) |
+| `data/levels.json` | a level, any size, in play order | `id`, `name`, `group`, `tiles[]` (legend: `TILES` in `src/level.js`), `tools{}` (id → uses), optional `prompts[]` (tutorial), `prep`, `tunables{}` |
+| `data/bob.json` | one of Bob's abilities | `id`, `label`, `about`, `unlock_group` (gained when that group is finished), `stamina_cost`, `stamina_per_s`, `trigger[]` (tool ids), `action` (entry in `src/bob.js` `ACTIONS`), `add{}` / `mul{}` (passives: change a tunable) |
+| `data/barks.json` | what makes Bob talk | trigger → lines |
+| `data/sounds.json` | a sound effect | event → notes (`wave`, `from`, `to`, `secs`, `gain`, `at`, `wobble`) |
 
-**Code map:** `src/level.js` data + progression · `src/world.js` tiles, boxes, RNG · `src/hazards.js` tools in play · `src/bob.js` Bob's state machine · `src/sim.js` game loop, cooldowns, outcome · `game.js` browser shell.
+**Code map**
+
+| Part | Files in `src/` |
+|---|---|
+| Rules (no browser) | `sim` loop, cooldowns, outcome · `level` data, progression · `world` tiles, boxes, RNG |
+| Bob | `bob` state machine · `moves` slide, roll, walls · `combat` sword, smash, dig · `rope` · `wits` Big Brain, See The Code · `barks` |
+| Tools | `hazards` registry · `traps` · `units` · `thrown` · `hazard-util` |
+| Drawing | `draw` · `bob-art` · `hazard-art` · `backdrop` · `effects` · `camera` · `levelup` |
+| Screens | `menu` title, stage select, book · `editor` + `editor-model` · `tip` · `prompts` tutorial · `progress` saves, locks · `settings` · `sound` · `input` |
+
+`game.js` is the browser shell that joins them.
 
 ```json
 { "id": "meteor", "uses": 3, "cooldown": 1.2, "telegraph_ms": 600,
   "hitbox": { "w": 24, "h": 24 }, "effect": "kill_on_hit" }
 ```
 
-Levels are **ASCII tile maps** in JSON, so the editor can come later and agents can write levels now.
+Levels are **ASCII tile maps** in JSON, so people, agents and the in-game editor all write the same thing.
 
 ### Tunables (`data/tunables.json`)
 
@@ -99,7 +112,10 @@ All other feel numbers (gravity, jump, speeds, sizes) are in the same file.
 
 ```mermaid
 flowchart LR
-  T[Title] --> L[Level select 1-3] --> P[Play] --> R[Result + Bob learned X] --> L
+  T[Title: name Bob, stage select, settings] --> P[Play] --> R[Result] --> P
+  P --> U[Bob levels up] --> R
+  T --> K[Knowledge book]
+  T --> E[Level editor] --> P
 ```
 
 **Bob's stats panel** (stamina, health, current state) sits top-left. Reading it is the skill.
@@ -111,18 +127,17 @@ flowchart LR
 - [x] Lose when tools run out or Bob exits; win when Bob dies
 - [x] 3 levels from `levels.json`
 
-**Tests** (`npm test`): every level is escapable with no input; dodge costs stamina; tired Bob panics; cooldowns escalate; no single tool wins every level (kill-criterion check); every level winnable by mixing tools.
+**Tests** (`npm test`, in CI): the rules, each tool and each ability; every level escapable with no input; no single tool wins every level (kill-criterion check); difficulty limits per level, from pretend players of four skill levels (`npm run balance` prints the table).
 
 ## 6. Roadmap
 
-| Issue | Status |
+| What | Status |
 |---|---|
-| MVP | Done |
-| Visible Bob stats panel | Done |
-| Bob unlocks double jump | Pending |
-| Bob unlocks rope-swing | Pending |
-| Bob unlocks smash | Pending |
-| Level editor | Not planned |
+| MVP, stats panel | Done (1.0) |
+| 6 worlds, 35 levels, 13 tools, 21 abilities | Done (1.1) |
+| Tutorial prompts, stage select, knowledge book, barks | Done (1.1) |
+| Level editor | Done (1.1) |
+| Sound, settings, graphics pass | Done (1.1) |
 | 2p: human Bob vs human god (PeerJS) | Not planned |
 
 ## 7. Inspiration
