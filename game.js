@@ -1,5 +1,5 @@
 // KiLLBOB: browser shell. Rules live in src/sim.js; content in data/*.json.
-import { createGame, step, useTool, previewPlacement, validateData, solidAt } from './src/sim.js';
+import { createGame, step, useTool, previewPlacement, validateData, solidAt, overwhelmed } from './src/sim.js';
 
 const load = f => fetch(`data/${f}`).then(r => { if (!r.ok) throw new Error(`data/${f}: ${r.status}`); return r.json(); });
 const [tunables, tools, levels, bob] = await Promise.all(['tunables.json', 'tools.json', 'levels.json', 'bob.json'].map(load));
@@ -132,9 +132,7 @@ function syncPanel() {
   panel.querySelectorAll('.pip i').forEach((el, i) => { el.style.transform = `scaleX(${Math.max(0, Math.min(1, b.stamina - i))})`; });
   panel.style.setProperty('--pip', col);
   panel.querySelector('.hp').textContent = '♥'.repeat(Math.max(0, b.health)) || '—';
-  // "Overwhelmed" = can't afford any dodge he knows.
-  const cheapest = Math.min(...game.moves.map(m => m.stamina_cost));
-  panel.classList.toggle('out', b.state !== 'Dead' && b.state !== 'Exit' && b.stamina < cheapest);
+  panel.classList.toggle('out', b.state !== 'Dead' && b.state !== 'Exit' && overwhelmed(game));
 }
 
 // ---------- input ----------

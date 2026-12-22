@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createGame, step, useTool, validateData } from '../src/sim.js';
+import { createGame, step, useTool, validateData, pay, drain, overwhelmed } from '../src/sim.js';
 
 const load = f => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), 'utf8'));
 const data = { tunables: load('tunables.json'), tools: load('tools.json'), levels: load('levels.json'), bob: load('bob.json') };
@@ -97,6 +97,27 @@ test('cooldowns: any use cools the others; chaining escalates', () => {
   assert.ok(useTool(g, 'boulder', 600, 300).ok);
   assert.ok(Math.abs(g.tools.boulder.cooldown - (g.tools.boulder.def.cooldown + t.cooldown_escalation)) < 1e-9);
   assert.ok(g.tools.trap.cooldown >= t.shared_cooldown + t.cooldown_escalation - 1e-9);
+});
+
+test('stamina: 5 pips; costs come from the move row (roll 2, sprint 1 per 0.5 s, passive 0)', () => {
+  const g = createGame(data, 0);
+  assert.equal(g.bob.stamina, 5);
+  assert.ok(pay(g, { stamina_cost: 2 }));
+  assert.equal(g.bob.stamina, 3);
+  assert.ok(pay(g, { stamina_cost: 0 }));
+  assert.equal(g.bob.stamina, 3);
+  for (let i = 0; i < 60; i++) drain(g, { stamina_cost: 0, stamina_per_s: 2 }, DT); // 0.5 s
+  assert.ok(Math.abs(g.bob.stamina - 2) < 1e-6);
+  g.bob.stamina = 1.5;
+  assert.equal(pay(g, { stamina_cost: 2 }), false);
+  assert.equal(g.bob.stamina, 1.5, 'nothing is spent on a move he cannot afford');
+});
+
+test('overwhelmed = cannot afford the cheapest triggered move; passives do not count', () => {
+  const g = createGame(data, 0);
+  g.moves = [{ id: 'p', stamina_cost: 0, trigger: [] }, { id: 'roll', stamina_cost: 2, trigger: ['trap'] }];
+  g.bob.stamina = 1.9; assert.ok(overwhelmed(g));
+  g.bob.stamina = 2; assert.ok(!overwhelmed(g));
 });
 
 test('uses run out per level', () => {
