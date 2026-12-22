@@ -59,12 +59,17 @@ function showMenu() {
 }
 const showBook = () => showOverlay(bookHtml(data, { beaten: beaten(), played: played(), name }));
 function showEditor() { leaveLevel(); openEditor(overlay, data, { name, play: lv => startLevel(0, lv), back: showMenu }); }
-overlay.addEventListener('input', e => { if (e.target.id === 'bobName') { name = cleanName(e.target.value); store.write('name', name); } });
-overlay.addEventListener('keydown', e => { if (e.target.id === 'bobName' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } }); // or Enter would land on the button that gets focus next
-overlay.addEventListener('change', e => { if (e.target.id === 'bobName') showMenu(); });
+overlay.addEventListener('input', e => { // changes the words in place: redrawing the menu here would swallow the tap that ended the typing
+  if (e.target.id !== 'bobName') return;
+  name = cleanName(e.target.value); store.write('name', name);
+  for (const el of overlay.querySelectorAll('[data-name]')) el.textContent = name;
+  for (const b of overlay.querySelectorAll('[data-set]')) b.textContent = settings.text(b.dataset.set, name);
+});
+overlay.addEventListener('keydown', e => { if (e.target.id === 'bobName' && e.key === 'Enter') e.target.blur(); });
 
 // Winning the last level of a group: Bob levels up before the result card.
 function finish() {
+  if (game.outcome.result === 'won' && !custom) store.addTo('beaten', game.level.id);
   const gained = game.outcome.result === 'won' && !custom ? unlockedBy(data, game.levelIndex) : [];
   if (!gained.length) return showResult();
   sound.play('level_up');
@@ -73,10 +78,9 @@ function finish() {
 }
 
 function showResult() {
-  const o = game.outcome, i = game.levelIndex, lv = game.level;
+  const o = game.outcome, i = game.levelIndex;
   let title, line;
   if (o.result === 'won') {
-    if (!custom) store.addTo('beaten', lv.id);
     title = `${name} is dead.`;
     line = o.reason === 'fell' ? 'He fell.' : `Killed by ${tools.find(t => t.id === o.reason)?.name.toLowerCase() ?? o.reason}.`;
   } else {
