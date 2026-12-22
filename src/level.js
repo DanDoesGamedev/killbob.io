@@ -1,9 +1,10 @@
 // Levels, worlds and ability progression. Pure data in, data out.
 
 export const TILES = {
-  '.': 'air', '#': 'solid', S: 'spawn (exactly one)', E: 'exit (exactly one)',
+  '.': 'air', '#': 'solid', '%': 'breakable: explosions make holes in it, Bob can dig it', S: 'spawn (exactly one)', E: 'exit (exactly one)',
 };
-const SOLID = { '#': 1 };
+const SOLID = { '#': 1, '%': 1 };
+export const isBreakable = ch => ch === '%';
 export const isSolid = ch => !!SOLID[ch];
 
 export function parseLevel(level, T) {

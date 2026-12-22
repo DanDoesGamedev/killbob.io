@@ -99,6 +99,18 @@ export function drawGame(ctx, g, view) {
 
 function drawTile(ctx, g, c, r, P, T, bg) {
   if (!solidAt(g, c, r)) return;
+  const ch = tileAt(g, c, r);
+  if (ch === '%') {                               // breakable: warmer, cracked
+    ctx.fillStyle = P.soft;
+    ctx.fillRect(c * T - 0.25, r * T - 0.25, T + 0.5, T + 0.5);
+    ctx.strokeStyle = P.soft_edge; ctx.lineWidth = 1.2;
+    const k = (c * 7 + r * 13) % 3 * 5;
+    ctx.beginPath();
+    ctx.moveTo(c * T + 6 + k, r * T + 5); ctx.lineTo(c * T + 11 + k, r * T + 13); ctx.lineTo(c * T + 7 + k, r * T + 20);
+    ctx.moveTo(c * T + 24 - k, r * T + 14); ctx.lineTo(c * T + 19 - k, r * T + 24); ctx.stroke();
+    if (!solidAt(g, c, r - 1)) { ctx.fillStyle = P.soft_edge; ctx.fillRect(c * T, r * T, T, 3); }
+    return;
+  }
   ctx.fillStyle = P.tile;
   ctx.fillRect(c * T - 0.25, r * T - 0.25, T + 0.5, T + 0.5);
   if (!solidAt(g, c, r - 1) && c >= 0 && c < g.map.cols) { ctx.fillStyle = P.tile_edge; ctx.fillRect(c * T, r * T, T, 3); }
@@ -130,6 +142,9 @@ function drawEffects(ctx, effects) {
     if (f.kind === 'ring') {
       ctx.strokeStyle = f.color; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(f.x, f.y, 4 + p * (f.r || 26), 0, TAU); ctx.stroke();
+    } else if (f.kind === 'bit') {
+      ctx.fillStyle = f.color;
+      ctx.fillRect(f.x + f.vx * f.t - 2, f.y + f.vy * f.t + 300 * f.t * f.t - 2, 4, 4);
     } else label(ctx, f.text, f.x, f.y - p * 18, f.color, 12);
     ctx.restore();
   }
