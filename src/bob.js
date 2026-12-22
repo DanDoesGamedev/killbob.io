@@ -62,7 +62,10 @@ export function updateBob(g, dt) {
     case 'Run': {
       vx = b.dir * t.bob_speed;
       const threat = scanThreat(g);
-      if (threat) setState(g, 'Think', { threat, timer: t.bob_think_ms / 1000 });
+      // Anything he already spotted while dodging needs that much less thinking about.
+      const seen = threat && b.spotted?.id === threat.id ? b.spotted.t : 0;
+      b.spotted = null;
+      if (threat) setState(g, 'Think', { threat, timer: t.bob_think_ms / 1000 - seen });
       break;
     }
     case 'Think':
@@ -154,10 +157,10 @@ function canClear(g, dir, c, feet) {
 
 // ---------- threats ----------
 
-export function scanThreat(g) {
+export function scanThreat(g, except = null) {
   let best = null, bestD = Infinity;
   for (const h of g.hazards) {
-    if (h.gone || g.bob.handled.has(h.id)) continue;
+    if (h.gone || h.id === except || g.bob.handled.has(h.id)) continue;
     const d = KINDS[h.kind].perceive(g, h);
     if (d !== null && d < bestD) { best = h; bestD = d; }
   }
@@ -182,6 +185,8 @@ function decide(g) {
 function dodge(g, dt) {
   const b = g.bob, th = hazardById(g, b.threatId), run = b.dir * g.tun.bob_speed;
   b.timer -= dt;
+  const next = scanThreat(g, b.threatId);
+  if (next) b.spotted = b.spotted?.id === next.id ? { id: next.id, t: b.spotted.t + dt } : { id: next.id, t: 0 };
   const vx = th && b.timer > 0 ? ACTIONS[b.move.action].update(g, b.move, th, dt) : null;
   if (vx !== null) return vx;
   if (th) b.handled.add(th.id);

@@ -11,7 +11,7 @@ const ready = h => h.age * 1000 >= h.telegraph_ms;
 // Distance to a thing on his floor, ahead of him; null if behind, elsewhere or out of sight.
 export function gapAhead(g, h, sight = g.tun.bob_sight_px) {
   const b = g.bob;
-  if (Math.abs(h.y + h.h - (b.y + b.h)) > g.T * 1.5) return null;
+  if (Math.abs(h.y + h.h - (b.y + b.h)) > g.T * (b.onGround ? 1.5 : 3.5)) return null; // from the air he sees further down
   const gap = b.dir > 0 ? h.x - (b.x + b.w) : b.x - (h.x + h.w);
   return gap >= 0 && gap <= sight ? gap : null;
 }
@@ -71,7 +71,9 @@ export const KINDS = {
 
   boulder: {
     place(g, def, base, c, r, x) {
-      const T = g.T, dir = x < g.map.w / 2 ? 1 : -1, col = dir > 0 ? 0 : g.map.cols - 1;
+      // It rolls in from just off-screen on the side he tapped, or from the level's edge if that is nearer.
+      const T = g.T, bx = cx(g.bob), dir = x < bx ? 1 : -1;
+      const col = Math.max(0, Math.min(g.map.cols - 1, Math.floor((bx - dir * g.tun.boulder_entry_px) / T)));
       while (r > 0 && solidAt(g, col, r)) r--;
       if (solidAt(g, col, r)) return null;
       return { ...base, x: col * T + (T - base.w) / 2, y: r * T + (T - base.h), dir, vx: 0, vy: 0, spin: 0, phase: 'telegraph' };

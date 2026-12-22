@@ -18,20 +18,24 @@
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--mono); }
     body { overflow-x: hidden; }
-    #app { display: flex; flex-direction: column; align-items: center; min-height: 100%; padding: 52px 8px 12px; gap: 8px; }
-    #bar { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: baseline;
-           font-size: 13px; color: var(--muted); }
-    #bar b { color: var(--ink); letter-spacing: .08em; }
+    #app { display: flex; flex-direction: column; align-items: center; min-height: 100%; padding: 10px 8px 12px; gap: 8px; }
+    #bar { width: 100%; max-width: 1100px; min-height: 44px; padding-left: 56px; display: flex; justify-content: space-between; align-items: center;
+           font-size: 14px; color: var(--muted); }
+    #bar b { color: var(--ink); }
     #stage { position: relative; line-height: 0; }
     #game { display: block; touch-action: none; cursor: crosshair; border: 1px solid var(--line); }
-    #panel { position: absolute; top: 6px; left: 6px; z-index: 2; pointer-events: none; line-height: 1.35;
+    #panel { max-width: min(46ch, 75%); position: absolute; top: 6px; left: 6px; z-index: 2; pointer-events: none; line-height: 1.35;
              padding: 6px 8px; font-size: 12px; background: #070b18d9; border: 1px solid var(--line); border-radius: 4px; }
     #panel .lbl { display: inline-block; width: 9ch; color: var(--muted); font-size: 10px; letter-spacing: .06em; }
     #panel .state { font-weight: 700; }
     #panel .warn { display: none; color: var(--danger); font-weight: 700; font-size: 11px; }
     #panel.out .warn { display: block; animation: blink .5s steps(2) infinite; }
     @keyframes blink { 50% { opacity: .25; } }
-    @media (max-width: 480px) { #panel { font-size: 10px; padding: 4px 6px; } }
+    @media (max-width: 480px) { #panel { font-size: 11px; padding: 4px 6px; } #panel .mv { display: none; } }
+    #lock { min-height: 44px; padding: 6px 10px; font: inherit; font-size: 12px; line-height: 1.2;
+            color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
+    #lock[hidden] { display: none; }
+    #lock[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
     #toolbar { display: flex; gap: 6px; width: 100%; max-width: 960px; justify-content: center; }
     .tool { position: relative; overflow: hidden; flex: 1 1 0; max-width: 200px; min-height: 52px; padding: 6px 8px;
             font: inherit; font-size: 13px; text-align: left; color: var(--ink); background: #0e1530;
@@ -77,7 +81,7 @@
 </head>
 <body>
   <main id="app">
-    <div id="bar"><b>KiLLBOB</b><span id="levelName"></span></div>
+    <div id="bar"><b id="levelName"></b><button id="lock" type="button" aria-pressed="true" hidden>Following Bob</button></div>
     <div id="stage"><canvas id="game"></canvas><div id="panel" hidden aria-live="off"></div></div>
     <nav id="toolbar" aria-label="Tools"></nav>
     <p id="hint"></p>
