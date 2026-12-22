@@ -5,6 +5,7 @@
 import { solidAt, tileAt, moveBox, overlap, cx, emit, kill, rnd, EPS, hazardById } from './world.js';
 import { isBreakable } from './level.js';
 import { KINDS } from './hazards.js';
+import { secondThoughts } from './wits.js';
 import { grapplePoint, canSwing } from './rope.js';
 import { ACTS, MOVE_ACTIONS, startAct, reflexes, catchFall, headroom } from './moves.js';
 
@@ -48,6 +49,7 @@ function setState(g, state, extra = {}) {
 export function jump(g) {
   g.bob.vy = -g.tun.bob_jump_velocity;
   g.bob.onGround = false;
+  g.bob.held = 0;
   emit(g, 'jump');
 }
 
@@ -105,7 +107,7 @@ export function updateBob(g, dt) {
   else if (b.sprinting && b.move?.action !== 'outrun') b.sprinting = false; // that sprint was for one jump
 
   // The AI does the platforming: steps and short gaps cost no stamina. What he can't cross, he turns back from.
-  if (b.onGround && vx) vx = takeWay(g, wayAhead(g, Math.sign(vx)), vx);
+  if (b.onGround && vx) vx = takeWay(g, wayAhead(g, Math.sign(vx)), vx, dt);
   if (vx) b.facing = Math.sign(vx);
   b.vx = vx;
   physics(g, dt);
@@ -117,7 +119,8 @@ function physics(g, dt, floats = false) {
   const res = moveBox(g, b, b.vx * dt, b.vy * dt);
   b.onGround = false;
   if (res.y) { if (b.vy > 0) b.onGround = true; b.vy = 0; }
-  if (b.y > g.map.h) kill(g, 'fell');
+  if (b.onGround && !b.act) markSafe(g);
+  if (b.y > g.map.h) fall(g);
   else if (overlap(b, { x: e.c * T, y: e.r * T, w: T, h: T })) {
     b.state = 'Exit';
     g.outcome = { result: 'lost', reason: 'escaped' };
@@ -125,12 +128,27 @@ function physics(g, dt, floats = false) {
   }
 }
 
+// With a hit point to spare, a fall costs one and puts him back where the ground was last good.
+const goodGround = (g, { c, r }) => [-1, 0, 1].every(i => solidAt(g, c + i, r));
+function markSafe(g) {
+  const b = g.bob, at = { c: Math.floor(cx(b) / g.T), r: Math.floor((b.y + b.h + EPS) / g.T) }, was = b.trail[0];
+  if ((was?.c !== at.c || was?.r !== at.r) && goodGround(g, at)) b.trail = [at, ...b.trail].slice(0, 8);
+}
+function fall(g) {
+  const b = g.bob, at = b.trail.find(p => goodGround(g, p)); // the ground there may have gone since
+  if (b.health <= 1 || !at) return kill(g, 'fell');
+  b.health--;
+  emit(g, 'hit', { tool: 'fell', x: cx(b), y: g.map.h });
+  Object.assign(b, { x: (at.c + 0.5) * g.T - b.w / 2, y: at.r * g.T - g.tun.bob_h, h: g.tun.bob_h, vx: 0, vy: 0, act: null, sprinting: false, iframes: g.tun.fall_iframes_s });
+  setState(g, 'Run');
+}
+
 // ---------- platforming ----------
 
 const WALK = { go: 'walk' }, TURN = { go: 'turn' };
 
 // What the ground in front of him asks for, given what he can do and afford right now:
-//   { go: 'walk' | 'turn' | 'jump' | 'slide' | 'wall_run' | 'dig' | 'swing' | 'smash' | 'wall_kick', use: [ability ids to pay for], ... }
+//   { go: 'walk' | 'turn' | 'jump' | 'slide' | 'wall_run' | 'dig' | 'swing' | 'smash' | 'wall_kick' | 'hold', use: [ability ids to pay for], ... }
 export function wayAhead(g, dir) {
   const b = g.bob, T = g.T, look = g.tun.auto_jump_lookahead_px, has = g.has;
   const c = Math.floor((dir > 0 ? b.x + b.w + look : b.x - look) / T);
@@ -165,16 +183,21 @@ export function wayAhead(g, dir) {
   const bottomless = feet + depth >= g.map.rows;
   if (!bottomless && depth <= g.tun.jump_tiles_up) return WALK;
   const over = crossing(g, dir, c, feet);
-  if (over || !bottomless) return over || WALK;
+  if (over) return secondThoughts(g, over, !bottomless);
+  if (!bottomless) return WALK;
   const point = can('rope_swing') && grapplePoint(g, dir);
   return point && canSwing(g, point) ? { go: 'swing', use: ['rope_swing'], point } : TURN;
 }
 
-function takeWay(g, way, vx) {
+function takeWay(g, way, vx, dt) {
   const b = g.bob, dir = Math.sign(vx);
   for (const id of way.use || []) pay(g, g.has[id]);
   const move = way.use?.length ? g.has[way.use[way.use.length - 1]] : null;
   switch (way.go) {
+    case 'hold':
+      if (!b.held) emit(g, 'hold', { why: way.why });
+      b.held += dt;
+      return 0;
     case 'jump':
       if (way.sprint) { b.sprinting = true; vx = dir * runSpeed(g); }
       b.plan = way.double ? 'double' : null;
@@ -215,7 +238,7 @@ function crossing(g, dir, c, feet) {
   for (const use of [[], ['double_jump'], ['sprint'], ['sprint', 'double_jump']]) {
     if (!can(use)) continue;
     const double = use.includes('double_jump'), sprint = use.includes('sprint');
-    if (t.bob_speed * (sprint ? t.sprint_mult : 1) * airtime(g, spot.up * T, double) >= need) return { go: 'jump', use, double, sprint };
+    if (t.bob_speed * (sprint ? t.sprint_mult : 1) * airtime(g, spot.up * T, double) >= need) return { go: 'jump', use, double, sprint, land: { x: (c + dir * spot.k + 0.5) * T, y: (feet - spot.up) * T } };
   }
   return null;
 }

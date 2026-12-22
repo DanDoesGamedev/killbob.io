@@ -63,3 +63,7 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-22 | Smash needs 3 pips in hand (`min_stamina`) and costs 2; below that he jumps boulders again | #6: chooses smash or jump by stamina, as data, not a script |  |
 | 2026-12-22 | Rope swing: Bob simulates the pendulum first and only swings if some release lands on ground; a falling Bob throws the rope regardless | First version fell short of about half the gaps |  |
 | 2026-12-22 | New tile `o`: grapple point (air). Constants: `rope_*` in tunables | #5 |  |
+| 2026-12-22 | Passives: numbers are data (`add`, `mul`); judgement is in `src/wits.js` | #17 |  |
+| 2026-12-22 | See The Code: before a gap jump he waits while a tool of yours is ready and your cursor (or last tap) is near his landing; gives up after `hold_max_s` | Counter-play: look away, or waste a tool to make him go |  |
+| 2026-12-22 | Big Brain: sees armed trapdoors; if his landing is baited he drops to the lower path, or waits | Alternative route as a rule, no fork tile needed |  |
+| 2026-12-22 | With HP to spare, a fall costs 1 HP and puts him back on the last ground that is still there | Otherwise +1 HP means nothing against pits |  |

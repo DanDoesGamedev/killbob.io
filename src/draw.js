@@ -95,6 +95,7 @@ function drawBob(ctx, g, view, P, bg) {
   drawBody(ctx, { x: b.x + b.w / 2, feet: b.y + b.h, facing: b.facing, pose: poseFor(b), phase: view.phase, t: g.time,
     moving: !!b.vx, color: col, skin: P.bob_skin, ink: bg });
   drawPips(ctx, view.pips, b, tun, view.dt, col, P.muted);
+  if (tun.bob_health < g.tun.bob_health) label(ctx, '♥'.repeat(Math.max(0, b.health)), b.x + b.w / 2, b.y + b.h + 12, P.panic, 10);
   const glyph = { Think: '?', Panic: b.panicMode === 'flee' ? '!!' : '!' }[b.state];
   if (g.countdown !== null && !g.outcome) label(ctx, String(Math.max(1, Math.ceil(g.countdown))), b.x + b.w / 2, b.y - tun.pip_arc_px - 4, P.exit, 26);
   else if (glyph) label(ctx, glyph, b.x + b.w / 2, b.y - tun.pip_arc_px - 3, col, 14);

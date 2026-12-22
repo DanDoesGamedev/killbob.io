@@ -62,6 +62,7 @@ export function validateData(data, { kinds, actions, effects }) {
     for (const a of Object.values(m.action_for || {})) if (!actions.includes(a)) errors.push(`bob move ${m.id}: unknown action "${a}"`);
     if (typeof m.stamina_cost !== 'number') errors.push(`bob move ${m.id}: needs a stamina_cost`);
     if (m.unlock_group && !groups.has(m.unlock_group)) errors.push(`bob move ${m.id}: unknown group "${m.unlock_group}"`);
+    for (const k of Object.keys({ ...m.add, ...m.mul })) if (!(k in data.tunables)) errors.push(`bob move ${m.id}: changes unknown tunable "${k}"`);
     if (!m.about) errors.push(`bob move ${m.id}: needs an "about" line`);
     for (const tr of m.trigger || []) if (!toolIds.has(tr) && tr !== 'bullet') errors.push(`bob move ${m.id}: unknown trigger "${tr}"`);
   }

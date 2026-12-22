@@ -15,6 +15,7 @@ export function createGame(data, levelIndex, seed = 1, overrides = {}, abilities
   const level = data.levels[levelIndex];
   const tun = { ...data.tunables, ...(level.tunables || {}), ...overrides };
   for (const m of abilities) for (const [k, v] of Object.entries(m.add || {})) tun[k] += v;
+  for (const m of abilities) for (const [k, v] of Object.entries(m.mul || {})) tun[k] *= v;
   const T = tun.tile_px, map = parseLevel(level, T);
   const toolDefs = Object.fromEntries(data.tools.map(t => [t.id, t]));
   const tools = {};
@@ -26,14 +27,14 @@ export function createGame(data, levelIndex, seed = 1, overrides = {}, abilities
     w: tun.bob_w, h: tun.bob_h, vx: 0, vy: 0, onGround: false,
     dir, facing: dir, // dir = where he's headed; facing = where he's looking (they differ while he flees)
     state: 'Run', stamina: tun.bob_stamina_max, health: tun.bob_health,
-    timer: 0, threatId: null, move: null, act: null, panicMode: null, dodgeJumped: false, waited: false, linger: 0, spotted: null, sprinting: false, plan: null, jumpsLeft: 1,
+    timer: 0, threatId: null, move: null, act: null, panicMode: null, dodgeJumped: false, waited: false, linger: 0, spotted: null, sprinting: false, plan: null, jumpsLeft: 1, held: 0, trail: [],
     handled: new Set(), iframes: 0,
   };
   return {
     level, levelIndex, tun, T, map, tools, toolDefs, bob,
     moves: abilities, has: Object.fromEntries(abilities.map(m => [m.id, m])),
     hazards: [], spawn: [], nextId: 1, chain: 0, sinceLastUse: Infinity,
-    time: 0, acc: 0, countdown: null, still: { x: bob.x, t: 0 }, outcome: null, events: [], rng: seed >>> 0,
+    time: 0, acc: 0, countdown: null, still: { x: bob.x, t: 0 }, cursor: null, outcome: null, events: [], rng: seed >>> 0,
   };
 }
 
@@ -92,6 +93,7 @@ export function useTool(g, toolId, x, y) {
   if (s.cooldown > 0) return { ok: false, reason: 'cooldown' };
   const hz = previewPlacement(g, toolId, x, y);
   if (!hz) return { ok: false, reason: 'invalid' };
+  g.cursor = { x, y };
   hz.id = g.nextId++;
   g.hazards.push(hz);
   s.uses--;
