@@ -12,10 +12,12 @@ import { drawGame, STATE_COLOUR } from './src/draw.js';
 import { createCamera, resizeCamera, updateCamera, snapTo, pan, zoomBy, toWorld } from './src/camera.js';
 import { createPrompts, notePromptEvents, duePrompt, advancePrompt, promptSpot } from './src/prompts.js';
 import { createBarker, bark } from './src/barks.js';
+import { createSound } from './src/sound.js';
+import { createSettings } from './src/settings.js';
 import { attachInput } from './src/input.js';
 
 const load = f => fetch(`data/${f}`).then(r => { if (!r.ok) throw new Error(`data/${f}: ${r.status}`); return r.json(); });
-const [tunables, tools, levels, bob, worlds, barks] = await Promise.all(['tunables.json', 'tools.json', 'levels.json', 'bob.json', 'worlds.json', 'barks.json'].map(load));
+const [tunables, tools, levels, bob, worlds, barks, sounds] = await Promise.all(['tunables.json', 'tools.json', 'levels.json', 'bob.json', 'worlds.json', 'barks.json', 'sounds.json'].map(load));
 const data = { tunables, tools, levels, bob, worlds };
 const dataErrors = validateData(data);
 if (dataErrors.length) console.error('KiLLBOB data errors:\n' + dataErrors.join('\n'));
@@ -29,6 +31,8 @@ let game = null, cam = null, selected = null, hover = null, resultTimer = null, 
 let prompts = null, prompt = null; // tutorial prompts for this level; the one on screen now
 let effects = [], pips = null, phase = 0;
 let barker = null, bubble = null; // { text, t } over Bob's head
+
+const settings = createSettings(), sound = createSound(sounds, tunables, () => settings.on('sound'));
 
 // ---------- progress (per browser, optional) ----------
 let name = cleanName(store.read('name', '')), world = null; // the world open in stage select
@@ -50,7 +54,7 @@ function leaveLevel() {
 }
 function showMenu() {
   leaveLevel();
-  showOverlay(menuHtml(data, { beaten: beaten(), name, world }));
+  showOverlay(menuHtml(data, { beaten: beaten(), name, world, settings }));
 }
 const showBook = () => showOverlay(bookHtml(data, { beaten: beaten(), played: played(), name }));
 function showEditor() { leaveLevel(); openEditor(overlay, data, { name, play: lv => startLevel(0, lv), back: showMenu }); }
@@ -62,8 +66,9 @@ overlay.addEventListener('change', e => { if (e.target.id === 'bobName') showMen
 function finish() {
   const gained = game.outcome.result === 'won' && !custom ? unlockedBy(data, game.levelIndex) : [];
   if (!gained.length) return showResult();
+  sound.play('level_up');
   showLevelUp(overlay, { abilities: gained, name: esc(name), palette: P, background: tunables.background,
-    reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, onDone: showResult });
+    reduced: !settings.on('motion'), onDone: showResult });
 }
 
 function showResult() {
@@ -94,7 +99,9 @@ function showResult() {
 overlay.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
-  if (b.dataset.level !== undefined) startLevel(+b.dataset.level);
+  sound.play('tick');
+  if (b.dataset.set) { settings.flip(b.dataset.set); b.textContent = settings.text(b.dataset.set, name); }
+  else if (b.dataset.level !== undefined) startLevel(+b.dataset.level);
   else if (b.dataset.world) { world = b.dataset.world; showMenu(); overlay.querySelector(`[data-world="${world}"]`).focus({ preventScroll: true }); }
   else if (b.hasAttribute('data-again')) startLevel(0, custom);
   else if (b.hasAttribute('data-edit')) showEditor();
@@ -133,7 +140,7 @@ function buildToolbar() {
 }
 toolbar.addEventListener('click', e => { const b = e.target.closest('.tool'); if (b) select(b.dataset.tool); });
 
-function select(id) { if (prompt && !prompt.do) nextPrompt(); if (game?.tools[id]) { selected = id; syncToolbar(); } }
+function select(id) { if (prompt && !prompt.do) nextPrompt(); if (game?.tools[id]) { if (selected !== id) sound.play('tick'); selected = id; syncToolbar(); } }
 
 function syncToolbar() {
   if (!game) return;
@@ -153,6 +160,7 @@ attachTips(toolbar, $('tip'), { delay: tunables.tip_delay_ms, hold(on) { reading
   html: id => `<dl>${toolEntry(game.tools[id].def, esc(name))}</dl>` });
 
 function deny(id) {
+  sound.play('deny');
   const btn = toolbar.querySelector(`[data-tool="${id}"]`);
   if (!btn) return;
   btn.classList.remove('denied'); void btn.offsetWidth; btn.classList.add('denied');
@@ -282,6 +290,7 @@ addEventListener('resize', fit);
 function consumeEvents(dt) {
   const b = game.bob;
   for (const ev of game.events) {
+    sound.play(ev.type);
     if (ev.type === 'impact') effects.push({ kind: 'ring', x: ev.x, y: ev.y, color: P.muted, t: 0, life: 0.4 });
     if (ev.type === 'explode') effects.push({ kind: 'ring', x: ev.x, y: ev.y, r: ev.r, color: P.think, t: 0, life: 0.45 });
     if (ev.type === 'dig') for (let i = 0; i < 6; i++) effects.push({ kind: 'bit', x: ev.x, y: ev.y, vx: (Math.random() - 0.5) * 160, vy: -Math.random() * 180, color: P.soft_edge, t: 0, life: 0.6 });
@@ -316,7 +325,7 @@ function frame(now) {
     if (!prompt && !reading) step(game, dt);
     if (prompts) notePromptEvents(prompts, game.events);
     const said = !prompt && !reading && bark(barker, game, dt, name);
-    if (said) bubble = { text: said.text, t: 0 };
+    if (said && settings.on('barks')) bubble = { text: said.text, t: 0 };
     if (bubble && (bubble.t += dt) > tunables.bark_show_s) bubble = null;
     consumeEvents(dt);
     const due = !prompt && prompts && duePrompt(prompts, game);
@@ -338,4 +347,4 @@ requestAnimationFrame(frame);
 window.__killbob = () => game;
 window.__killbobCam = () => cam;
 
-window.DDGDMenu?.setup({ playing: () => !!game });
+window.DDGDMenu?.setup({ playing: () => !!game, settings: settings.ids.map(id => ({ label: () => settings.text(id, name), click: () => settings.flip(id) })) });

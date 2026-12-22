@@ -4,7 +4,7 @@ import { NAME_MAX, esc, known, nextLevel, openLevels } from './progress.js';
 
 export const worldsWithLevels = data => data.worlds.filter(w => levelsOf(data, w).length);
 
-export function menuHtml(data, { beaten, name, world }) {
+export function menuHtml(data, { beaten, name, world, settings }) {
   const open = openLevels(data, beaten), next = nextLevel(data, beaten), worlds = worldsWithLevels(data);
   const w = worlds.find(x => x.id === world) ?? worldOf(data, next), list = levelsOf(data, w);
   const kills = list.filter(i => beaten.includes(data.levels[i].id)).length;
@@ -21,6 +21,7 @@ export function menuHtml(data, { beaten, name, world }) {
     <ol class="levels">${list.map(i => `<li><button data-level="${i}" ${open[i] ? '' : 'disabled'} class="${i === next ? 'next' : ''}"><b>${levelCode(data, i)}</b>${data.levels[i].name}
       ${beaten.includes(data.levels[i].id) ? '<span class="done">✓ killed</span>' : open[i] ? '' : '<span class="shut">locked</span>'}</button></li>`).join('')}</ol>
     <div class="row"><button data-book>Knowledge book</button><button data-edit>Level editor</button><a class="ddgd-quit" href="/">Quit game</a></div>
+    ${settings ? `<div class="row small">${settings.ids.map(id => `<button data-set="${id}">${esc(settings.text(id, name))}</button>`).join('')}</div>` : ''}
   </div>`;
 }
 

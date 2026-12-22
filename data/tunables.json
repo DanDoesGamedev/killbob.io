@@ -52,6 +52,9 @@
   "editor_undo": 60,
   "editor_look_s": 120,
 
+  "sound_volume": 0.6,
+  "sound_gap_s": 0.06,
+
   "shared_cooldown": 0.5,
   "cooldown_escalation": 0.4,
   "chain_window_s": 2.5,
