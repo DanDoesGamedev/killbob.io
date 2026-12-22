@@ -10,8 +10,8 @@ export function menuHtml(data, { beaten, name, world, settings }) {
   const kills = list.filter(i => beaten.includes(data.levels[i].id)).length;
   return `<div class="card">
     <h1>KiLL<span>BOB</span></h1>
-    <p>${esc(name)} runs the level. You are the level. Stop him before he reaches the door.</p>
-    <label class="name">His name <input id="bobName" maxlength="${NAME_MAX}" value="${esc(name)}" autocomplete="off" spellcheck="false" enterkeyhint="done"></label>
+    <p><span data-name>${esc(name)}</span> runs the level. You are the level. Stop him before he reaches the door.</p>
+    <label class="name">His name <input id="bobName" maxlength="${NAME_MAX}" value="${esc(name)}" placeholder="Bob" autocomplete="off" spellcheck="false" enterkeyhint="done"></label>
     <div class="worlds" role="tablist" aria-label="Worlds">${worlds.map(x => {
       const ls = levelsOf(data, x), shut = !ls.some(i => open[i]), done = ls.every(i => beaten.includes(data.levels[i].id));
       return `<button role="tab" data-world="${x.id}" aria-selected="${x === w}" class="${shut ? 'shut' : ''}" aria-label="World ${data.worlds.indexOf(x) + 1}: ${x.name}${shut ? ', locked' : ''}">${data.worlds.indexOf(x) + 1}${done ? '<i>✓</i>' : ''}</button>`;
