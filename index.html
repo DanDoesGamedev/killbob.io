@@ -41,6 +41,12 @@
     #prompt[hidden] { display: none; }
     #prompt p { margin: 0; }
     #prompt .row { margin-top: 10px; }
+    #prep { position: absolute; top: 58px; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; align-items: center; gap: 10px; line-height: 1.2;
+            padding: 6px 6px 6px 12px; font-size: 14px; white-space: nowrap; background: #0e1530; border: 1px solid #fbbf24; border-radius: 4px; }
+    #prep[hidden] { display: none; }
+    #skip { min-height: 44px; padding: 6px 12px; font: inherit; font-size: 13px; color: var(--ink); background: #16204a; border: 1px solid var(--line); border-radius: 4px;
+            cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+    #skip.held { border-color: #fbbf24; color: #fbbf24; }
     .tool.lit { outline: 3px solid #fbbf24; outline-offset: 2px; }
     #toolbar { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; max-width: 960px; justify-content: center; }
     .tool { position: relative; overflow: hidden; flex: 1 1 108px; max-width: 200px; min-height: 52px; padding: 6px 8px;
@@ -88,7 +94,8 @@
 <body>
   <main id="app">
     <div id="bar"><b id="levelName"></b><button id="lock" type="button" aria-pressed="true" hidden>Following Bob</button></div>
-    <div id="stage"><canvas id="game"></canvas><div id="panel" hidden aria-live="off"></div><div id="prompt" hidden role="status"></div></div>
+    <div id="stage"><canvas id="game"></canvas><div id="panel" hidden aria-live="off"></div><div id="prompt" hidden role="status"></div>
+      <div id="prep" hidden><b id="prepText"></b><button id="skip" type="button">Hold to skip</button></div></div>
     <nav id="toolbar" aria-label="Tools"></nav>
     <p id="hint"></p>
   </main>

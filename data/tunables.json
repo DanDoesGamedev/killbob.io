@@ -154,6 +154,10 @@
   "hold_max_s": 2.5,
   "fall_iframes_s": 1.2,
 
+  "prep_s": 10,
+  "prep_skip_mult": 6,
+  "prep_cooldown_mult": 3,
+
   "stage_max_w_px": 1100,
   "stage_max_aspect": 1.15,
   "camera_view_h_px": 400,

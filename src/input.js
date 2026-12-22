@@ -1,7 +1,7 @@
 // Pointer and keyboard on the play area, turned into game intents.
 //   mouse:  left click places, right/middle drag pans, wheel zooms
 //   touch:  tap places, one-finger drag pans, pinch zooms (and two fingers pan)
-//   keys:   WASD/arrows pan, PgUp/PgDn zoom, F or Space toggles the lock on Bob, 1-9 tools, R restart
+//   keys:   WASD/arrows pan, PgUp/PgDn zoom, F or Space toggles the lock on Bob (Space held = skip the setup clock), 1-9 tools, R restart
 
 export function attachInput(canvas, tun, on) {
   const down = new Map(); // pointerId -> { x, y, sx, sy, moved, button }
@@ -53,14 +53,15 @@ export function attachInput(canvas, tun, on) {
   const PAN = { KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0], KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1] };
   addEventListener('keydown', e => {
     if (!on.active() || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === 'Space' && on.skip(true)) return e.preventDefault();
     if (PAN[e.code]) { keys.add(e.code); e.preventDefault(); }
     else if (e.code === 'PageUp' || e.code === 'PageDown') { on.zoom(e.code === 'PageUp' ? 1.15 : 1 / 1.15); e.preventDefault(); }
     else if ((e.code === 'KeyF' || e.code === 'Space') && !e.repeat) { on.toggleLock(); e.preventDefault(); }
     else if (/^[1-9]$/.test(e.key)) on.tool(+e.key - 1);
     else if (e.code === 'KeyR' && !e.repeat) on.restart();
   });
-  addEventListener('keyup', e => keys.delete(e.code));
-  addEventListener('blur', () => { keys.clear(); down.clear(); pinched = false; });
+  addEventListener('keyup', e => { keys.delete(e.code); if (e.code === 'Space') on.skip(false); });
+  addEventListener('blur', () => { on.skip(false); keys.clear(); down.clear(); pinched = false; });
 
   return {
     // Held pan keys, once per frame.

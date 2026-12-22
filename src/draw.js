@@ -39,12 +39,13 @@ export function drawGame(ctx, g, view) {
 
   for (const h of g.hazards) drawHazard(ctx, g, h, 1, bg);
   if (view.ghost) drawHazard(ctx, g, view.ghost, 0.35, bg);
-  drawBob(ctx, g, view, P, bg);
+  if (view.noGo) drawNoGo(ctx, view.noGo, g.map.h, P);
+  if (!(g.prep > 0)) drawBob(ctx, g, view, P, bg);
   drawEffects(ctx, view.effects);
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (view.spot) drawSpotlight(ctx, cam, view.spot, P, tun);
-  else drawMarker(ctx, g, cam, P, bg);
+  else if (!(g.prep > 0)) drawMarker(ctx, g, cam, P, bg);
 }
 
 function drawTile(ctx, g, c, r, P, T, bg) {
@@ -82,6 +83,19 @@ function drawTile(ctx, g, c, r, P, T, bg) {
   ctx.fillStyle = P.tile;
   ctx.fillRect(c * T - 0.25, r * T - 0.25, T + 0.5, T + 0.5);
   if (!solidAt(g, c, r - 1) && c >= 0 && c < g.map.cols) { ctx.fillStyle = P.tile_edge; ctx.fillRect(c * T, r * T, T, 3); }
+}
+
+// Bob's end of the level during setup: hatched, hands off.
+function drawNoGo(ctx, [x0, x1], h, P) {
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x0, -400, x1 - x0, h + 400); ctx.clip();
+  ctx.fillStyle = P.panic; ctx.globalAlpha = 0.07; ctx.fillRect(x0, -400, x1 - x0, h + 400);
+  ctx.globalAlpha = 0.22; ctx.strokeStyle = P.panic; ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let x = x0 - h - 400; x < x1; x += 28) { ctx.moveTo(x, h); ctx.lineTo(x + h + 400, -400); }
+  ctx.stroke(); ctx.globalAlpha = 0.8;
+  ctx.beginPath(); ctx.moveTo(x0, -400); ctx.lineTo(x0, h); ctx.moveTo(x1, -400); ctx.lineTo(x1, h); ctx.stroke();
+  ctx.restore();
 }
 
 function drawBob(ctx, g, view, P, bg) {
