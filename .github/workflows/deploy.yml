@@ -15,8 +15,9 @@ permissions:
   pages: write
   id-token: write
 
+# Deploys queue together, so a newer one replaces an older one. Each PR has its own queue, so its checks never cancel a deploy.
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
   cancel-in-progress: true
 
 jobs:
