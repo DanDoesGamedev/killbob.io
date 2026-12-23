@@ -86,3 +86,4 @@ Newest at the bottom. Never edit an old entry; add a new one that supersedes it.
 | 2026-12-22 | Hub screenshots use level 1-4: a trap and one meteor, then three quick frames with no clicks in between | In 1-5 Bob could die mid-capture and the result card blocked the next click. 12 fresh runs, 36 clean frames |  |
 | 2026-12-22 | Art modules (stack/art) are not used: KiLLBOB is drawn from shapes in code, with its palette in data/tunables.json | Template check. There are no image files to manage |  |
 | 2026-12-22 | Version 1.1 | Asked for with this update |  |
+| 2026-12-23 | PR checks and live deploys use separate queues in deploy.yml | They shared one, so opening a PR cancelled the deploy that was running |  |
